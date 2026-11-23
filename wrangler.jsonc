@@ -10,10 +10,10 @@
     "run_worker_first": ["/api/*", "/uploads/*"]
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "la-toscana", "database_id": "PENDIENTE" }
+    { "binding": "DB", "database_name": "la-toscana", "database_id": "75bf7b17-32e0-4187-a435-3ef35d9dc1cd" }
   ],
   "kv_namespaces": [
-    { "binding": "IMAGES", "id": "PENDIENTE" }
+    { "binding": "IMAGES", "id": "be51712d66874ff1baf3b3df1afa7fe5" }
   ],
   "vars": {
     // Usuario de la persona dueña (la contraseña va como secreto: ADMIN_PASSWORD)
