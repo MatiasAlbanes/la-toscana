@@ -1,0 +1,7 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+
+/admin/*
+  X-Frame-Options: DENY
+  Cache-Control: no-store

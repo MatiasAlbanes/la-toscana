@@ -4,7 +4,7 @@
    y datos de contacto sin tocar el resto de la página.
    ========================================================= */
 
-window.LT = {
+globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el servidor)
   whatsapp: "5492634787054",              // +54 9 2634 78-7054
   whatsappVisible: "+54 9 2634 78-7054",
   instagram: "https://www.instagram.com/latoscana_sl/",
