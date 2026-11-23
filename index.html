@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Toscana SL · Frutos secos en San Martín, Mendoza</title>
+  <meta name="description" content="Catálogo de frutos secos La Toscana SL. Minorista de 250 g, 500 g y 1 kg. Mayorista desde 3 kg. Envío gratis a Zona Este, Mendoza.">
+  <meta name="theme-color" content="#FBF7F0">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preload" href="assets/fonts/Fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header" id="top">
+    <div class="wrap header__in">
+      <a class="brand" href="#inicio" aria-label="La Toscana SL, inicio">
+        <img src="assets/sello.png" alt="" width="44" height="44">
+        <span class="brand__txt"><b>La Toscana</b><small>Frutos secos · Mendoza</small></span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Principal">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#combos">Combos</a>
+        <a href="#mayoristas">Mayoristas</a>
+        <a href="#envios">Envíos</a>
+        <a href="#faq">Preguntas</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+
+      <div class="header__actions">
+        <button class="btn btn--cart" id="openCart" type="button" aria-label="Abrir mi pedido">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10V6a3 3 0 0 1 6 0v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="btn__label">Mi pedido</span>
+          <span class="badge" id="cartCount">0</span>
+        </button>
+        <button class="burger" id="burger" type="button" aria-label="Menú" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="inicio">
+      <div class="wrap hero__in">
+        <div class="hero__copy">
+          <p class="kicker">San Martín · Mendoza</p>
+          <h1>Frutos secos seleccionados para tu mesa <em>y tu negocio</em></h1>
+          <p class="hero__lead">Bolsas de 250 g, 500 g y 1 kg para tu casa, y ventas por mayor desde 3 kg. Armá tu pedido en la web y lo confirmamos por WhatsApp.</p>
+          <div class="hero__cta">
+            <a class="btn btn--primary btn--lg" href="#catalogo">Ver catálogo</a>
+            <a class="btn btn--outline btn--lg" data-wa="Hola La Toscana! Quiero hacer una consulta." href="#contacto">Consultar por WhatsApp</a>
+          </div>
+          <ul class="trust" aria-label="Destacados">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.8" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="17.5" r="1.8" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/></svg>
+              <span><b>Envío gratis</b>en Zona Este</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 0v18M4 7l8 4 8-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              <span><b>Mayorista</b>desde 3 kg</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              <span><b>Pedido simple</b>por WhatsApp</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero__art" id="heroArt" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <section class="section" id="catalogo">
+      <div class="wrap">
+        <header class="sec-head sec-head--row">
+          <div>
+            <p class="kicker">Catálogo</p>
+            <h2>Nuestros productos</h2>
+          </div>
+          <p class="sec-head__sub" id="presNote"></p>
+        </header>
+
+        <div class="toolbar" id="toolbar">
+          <div class="mode" role="tablist" aria-label="Tipo de compra">
+            <button role="tab" class="mode__btn is-on" data-mode="min" aria-selected="true" type="button">
+              <b>Minorista</b><small>250 g · 500 g · 1 kg</small>
+            </button>
+            <button role="tab" class="mode__btn" data-mode="may" aria-selected="false" type="button">
+              <b>Mayorista</b><small>desde 3 kg</small>
+            </button>
+          </div>
+
+          <div class="chips" id="chips" role="group" aria-label="Categorías">
+            <button class="chip is-on" data-cat="todos" type="button">Todos</button>
+            <button class="chip" data-cat="secos" type="button">Frutos secos</button>
+            <button class="chip" data-cat="deshidratados" type="button">Deshidratados</button>
+            <button class="chip" data-cat="mixes" type="button">Mixes</button>
+          </div>
+
+          <label class="search">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="search" type="search" placeholder="Buscar producto" autocomplete="off" aria-label="Buscar producto">
+          </label>
+        </div>
+
+        <div id="grid" class="grid" aria-live="polite"></div>
+        <p id="empty" class="empty" hidden>No encontramos ese producto. Probá con otra palabra o escribinos por WhatsApp.</p>
+      </div>
+    </section>
+
+    <!-- COMBOS -->
+    <section class="section section--soft" id="combos">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="kicker">Combos</p>
+          <h2>Selecciones listas para llevar</h2>
+        </header>
+        <div id="combosGrid" class="combos"></div>
+      </div>
+    </section>
+
+    <!-- MAYORISTAS -->
+    <section class="section section--dark" id="mayoristas">
+      <div class="wrap may">
+        <div class="may__intro">
+          <p class="kicker kicker--light">Venta mayorista</p>
+          <h2>Para comercios, dietéticas y compras grandes</h2>
+          <p>Mixes y bultos cerrados en presentaciones pensadas para revender o abastecer tu negocio, con entrega coordinada.</p>
+          <ul class="checks">
+            <li>Precios por volumen</li>
+            <li>Bultos cerrados y sellados</li>
+            <li>Entrega en Zona Este sin costo</li>
+          </ul>
+          <div class="may__cta">
+            <button class="btn btn--light" type="button" id="goMay">Ver precios mayoristas</button>
+            <a class="btn btn--outline-l" data-wa="Hola La Toscana! Quiero consultar por compras mayoristas." href="#contacto">Hablar con ventas</a>
+          </div>
+        </div>
+        <div class="bags" id="bags"></div>
+      </div>
+    </section>
+
+    <!-- ENVÍOS Y RETIROS -->
+    <section class="section" id="envios">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="kicker">Envíos y retiros</p>
+          <h2>Te lo llevamos o lo retirás</h2>
+        </header>
+
+        <div class="ship">
+          <article class="ship__item ship__item--hl">
+            <span class="ship__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.8" fill="currentColor"/><circle cx="17" cy="17.5" r="1.8" fill="currentColor"/></svg></span>
+            <h3>Zona Este</h3>
+            <p class="ship__big">Envío gratis</p>
+            <p>Pedí por la web y te lo llevamos sin costo. Consultanos si tu localidad entra en la zona.</p>
+          </article>
+          <article class="ship__item">
+            <span class="ship__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
+            <h3>Resto de Mendoza</h3>
+            <p class="ship__big">A coordinar</p>
+            <p>Acordamos el envío por WhatsApp según tu ubicación.</p>
+          </article>
+          <article class="ship__item">
+            <span class="ship__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
+            <h3>Todo el país</h3>
+            <p class="ship__big">A coordinar</p>
+            <p>Coordinamos el envío y la forma de entrega por WhatsApp.</p>
+          </article>
+        </div>
+
+        <div class="pickup">
+          <div class="pickup__info">
+            <p class="kicker">Retiros</p>
+            <h3>Retirá en San Martín</h3>
+            <p>San Martín, Mendoza (M5507)</p>
+            <p class="muted">Coordinamos día y horario por WhatsApp.</p>
+            <div class="pickup__btns">
+              <a class="btn btn--primary" id="mapsLink" target="_blank" rel="noopener" href="#">Cómo llegar</a>
+              <a class="btn btn--outline" data-wa="Hola La Toscana! Quiero coordinar un retiro." href="#contacto">Coordinar retiro</a>
+            </div>
+          </div>
+          <div class="pickup__map">
+            <iframe id="mapFrame" title="Mapa del punto de retiro en San Martín, Mendoza" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section--soft" id="faq">
+      <div class="wrap faq-wrap">
+        <header class="sec-head">
+          <p class="kicker">Preguntas frecuentes</p>
+          <h2>Lo que más nos preguntan</h2>
+          <p class="sec-head__sub">¿Tenés otra duda? Escribinos y te respondemos.</p>
+        </header>
+        <div class="faq" id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="section" id="contacto">
+      <div class="wrap">
+        <div class="contact">
+          <div class="contact__intro">
+            <p class="kicker">Contacto</p>
+            <h2>Escribinos, te respondemos</h2>
+            <p class="muted">Pedidos, precios mayoristas o cualquier consulta. Respondemos por WhatsApp.</p>
+          </div>
+          <div class="contact__list">
+            <a class="contact__card contact__card--wa" id="waCard" target="_blank" rel="noopener" href="#">
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.3 1.3-1.8 1.4-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.6.3.1.2.1.8-.1 1.5Z"/></svg>
+              <span><small>WhatsApp</small><b id="waText"></b></span>
+              <i aria-hidden="true">→</i>
+            </a>
+            <a class="contact__card" id="igCard" target="_blank" rel="noopener" href="#">
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg>
+              <span><small>Instagram</small><b id="igText"></b></span>
+              <i aria-hidden="true">→</i>
+            </a>
+            <a class="contact__card" id="fbCard" target="_blank" rel="noopener" href="#">
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg>
+              <span><small>Facebook</small><b>La Toscana SL</b></span>
+              <i aria-hidden="true">→</i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="wrap footer__in">
+      <div class="footer__brand">
+        <img src="assets/sello.png" alt="La Toscana SL · Frutos secos" width="64" height="64">
+        <p>Frutos secos y deshidratados para tu casa y tu negocio. San Martín, Mendoza.</p>
+      </div>
+      <nav class="footer__nav" aria-label="Pie">
+        <b>Tienda</b>
+        <a href="#catalogo">Catálogo</a><a href="#combos">Combos</a><a href="#mayoristas">Mayoristas</a>
+      </nav>
+      <nav class="footer__nav" aria-label="Ayuda">
+        <b>Ayuda</b>
+        <a href="#envios">Envíos y retiros</a><a href="#faq">Preguntas frecuentes</a><a href="#contacto">Contacto</a>
+      </nav>
+    </div>
+    <div class="wrap footer__legal">
+      <p>© <span id="year"></span> La Toscana SL · San Martín, Mendoza, Argentina.</p>
+    </div>
+  </footer>
+
+  <!-- Botón flotante WhatsApp -->
+  <a class="fab" id="fab" target="_blank" rel="noopener" href="#" aria-label="Escribir por WhatsApp">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.3 1.3-1.8 1.4-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.6.3.1.2.1.8-.1 1.5Z"/></svg>
+  </a>
+
+  <!-- Carrito -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+    <div class="drawer__head">
+      <h2 id="drawerTitle">Mi pedido</h2>
+      <button class="x" id="closeCart" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer__body">
+      <div id="cartEmpty" class="cart-empty">
+        <span class="cart-empty__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 10V6a3 3 0 0 1 6 0v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        <p><b>Tu pedido está vacío</b>Sumá productos desde el catálogo.</p>
+      </div>
+      <ul id="cartList" class="cart-list"></ul>
+
+      <form id="orderForm" class="order" autocomplete="on" novalidate>
+        <p class="order__title">Datos para la entrega</p>
+        <label>Nombre o comercio
+          <input id="fName" name="name" type="text" placeholder="Ej: María Pérez / Almacén Sol" autocomplete="name">
+        </label>
+        <label>Entrega
+          <select id="fDelivery" name="delivery">
+            <option value="Envío gratis (Zona Este)">Envío gratis a Zona Este</option>
+            <option value="Retiro en San Martín, Mendoza">Retiro en San Martín, Mendoza</option>
+            <option value="Envío a coordinar (otras zonas de Mendoza)">Envío a coordinar · otras zonas de Mendoza</option>
+            <option value="Envío a coordinar (resto del país)">Envío a coordinar · todo el país</option>
+          </select>
+        </label>
+        <label>Localidad
+          <input id="fCity" name="city" type="text" placeholder="Ej: San Martín" autocomplete="address-level2">
+        </label>
+        <label>Aclaraciones (opcional)
+          <textarea id="fNotes" name="notes" rows="2" placeholder="Horarios, dudas, etc."></textarea>
+        </label>
+      </form>
+    </div>
+
+    <div class="drawer__foot">
+      <div class="drawer__sum"><span>Productos</span><b id="cartTotal">0</b></div>
+      <div class="drawer__sum drawer__sum--est" id="cartEst" hidden><span>Total estimado</span><b id="cartEstVal"></b></div>
+      <button class="btn btn--wa" id="sendOrder" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.3 1.3-1.8 1.4-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.6.3.1.2.1.8-.1 1.5Z"/></svg>
+        Enviar pedido por WhatsApp
+      </button>
+      <p class="drawer__hint">Confirmamos precios y disponibilidad por WhatsApp.</p>
+      <button class="btn-link" id="clearCart" type="button">Vaciar pedido</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
