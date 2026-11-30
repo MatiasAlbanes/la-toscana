@@ -125,6 +125,74 @@ body.admin { background: var(--paper); min-height: 100vh; }
 .a-log li { padding: 8px 10px; border-radius: 10px; background: var(--cream); }
 .a-log time { color: var(--orange-d); font-weight: 800; margin-right: 8px; }
 
+/* ---------- Categorías y combos (componentes nuevos) ---------- */
+:root {
+  --accent: var(--orange-d);
+  --muted: #8A6A52;
+  --line: rgba(123, 45, 19, .22);
+  --surface: var(--white);
+  --r: 16px;
+}
+.a-cat-grid { display: grid; gap: 14px; }
+.a-cat-row {
+  display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center;
+  background: var(--white); border: 3px solid var(--brown); border-radius: 18px;
+  box-shadow: 0 4px 0 var(--brown); padding: 12px 16px;
+}
+.a-cat-icon {
+  width: 56px; height: 56px; display: grid; place-items: center; font-size: 1.7rem;
+  background: var(--cream-2); border: 3px solid var(--brown); border-radius: 14px;
+}
+.a-cat-info { min-width: 0; }
+.a-cat-info b { font-weight: 900; font-size: 1.05rem; color: var(--brown); }
+.a-cat-info .a-chip { vertical-align: middle; }
+
+.a-combo-list { display: grid; gap: 14px; }
+.a-combo-row {
+  display: grid; grid-template-columns: auto 96px 1fr auto; gap: 14px; align-items: center;
+  background: var(--white); border: 3px solid var(--brown); border-radius: 20px;
+  box-shadow: 0 5px 0 var(--brown); padding: 12px 16px;
+}
+.a-combo-order { display: grid; gap: 6px; }
+.a-btn-arrow {
+  width: 34px; height: 30px; display: grid; place-items: center;
+  border: 3px solid var(--brown); border-radius: 9px; background: var(--cream);
+  color: var(--brown); font-weight: 900; font-size: .7rem; line-height: 1; padding: 0;
+}
+.a-btn-arrow:hover:not(:disabled) { background: var(--lime); }
+.a-btn-arrow:disabled { opacity: .35; cursor: not-allowed; }
+.a-combo-row .thumb {
+  width: 96px; height: 96px; border-radius: 16px; border: 3px solid var(--brown);
+  overflow: hidden; background: var(--cream-2); display: grid; place-items: center;
+}
+.a-combo-row .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.a-combo-info { min-width: 0; }
+.a-combo-info b { color: var(--brown); }
+.a-combo-info .a-hint { line-height: 1.4; }
+
+/* Galería de fotos del producto */
+.a-gallery { display: flex; flex-wrap: wrap; gap: 10px; }
+.a-gallery-item {
+  position: relative; width: 96px; height: 96px; border: 3px solid var(--brown);
+  border-radius: 14px; overflow: hidden; background: var(--cream-2);
+}
+.a-gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+.a-gallery-rm {
+  position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; padding: 0;
+  display: grid; place-items: center; border: 2px solid var(--brown); border-radius: 50%;
+  background: var(--cream); color: var(--brown); font-weight: 900; font-size: .8rem; line-height: 1;
+}
+.a-gallery-rm:hover { background: #FFE3DA; }
+.a-gallery-tag {
+  position: absolute; left: 4px; bottom: 4px; background: var(--brown); color: var(--cream);
+  font-size: .6rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 6px;
+}
+.a-discount-preview {
+  background: #FFF1DC; border: 3px solid var(--orange-d); border-radius: 14px;
+  padding: 10px 14px; font-size: .9rem; font-weight: 600;
+}
+
 @media (max-width: 720px) {
   .a-row { grid-template-columns: 64px 1fr; }
   .a-row .a-thumb { width: 64px; height: 64px; font-size: 1.7rem; }
@@ -144,4 +212,15 @@ body.admin { background: var(--paper); min-height: 100vh; }
   .a-name b { font-size: 1.02rem; }
   .a-title { font-size: 1.3rem; }
   .a-price { width: calc(50% - 4px); }
+
+  .a-cat-row { grid-template-columns: 48px 1fr; padding: 12px; }
+  .a-cat-icon { width: 48px; height: 48px; font-size: 1.4rem; }
+  .a-cat-row .acts { grid-column: 1 / -1; }
+  .a-cat-row .acts .btn { flex: 1; }
+  .a-combo-row { grid-template-columns: auto 64px 1fr; padding: 12px; gap: 10px; }
+  .a-combo-row .thumb { width: 64px; height: 64px; border-radius: 12px; }
+  .a-combo-row .acts { grid-column: 1 / -1; }
+  .a-combo-row .acts .btn { flex: 1; }
+  .a-btn-arrow { width: 30px; height: 26px; }
+  .a-gallery-item { width: 78px; height: 78px; }
 }

@@ -22,8 +22,8 @@
       </a>
 
       <nav class="nav" id="nav" aria-label="Principal">
-        <a href="#catalogo">Catálogo</a>
         <a href="#combos">Combos</a>
+        <a href="#catalogo">Catálogo</a>
         <a href="#mayoristas">Mayoristas</a>
         <a href="#envios">Envíos</a>
         <a href="#faq">Preguntas</a>
@@ -42,7 +42,7 @@
   </header>
 
   <main>
-    <!-- HERO -->
+    <!-- HERO (Fotografía principal de WhatsApp conservando la estructura original) -->
     <section class="hero" id="inicio">
       <div class="wrap hero__in">
         <div class="hero__copy">
@@ -69,11 +69,32 @@
           </ul>
         </div>
 
-        <div class="hero__art" id="heroArt" aria-hidden="true"></div>
+        <div class="hero__main-art" id="heroArt">
+          <picture>
+            <source srcset="assets/hero-productos.webp" type="image/webp">
+            <img src="assets/hero-productos.png" alt="Productos La Toscana SL" class="hero__main-img" width="1086" height="1448" fetchpriority="high">
+          </picture>
+          <div class="hero__note"><i>%</i><span><b>Precios mayoristas</b>bultos de 3 a 10 kg</span></div>
+        </div>
       </div>
     </section>
 
-    <!-- CATÁLOGO -->
+    <!-- 4. ORDEN: 1. PRIMERO LOS COMBOS Y PROMOCIONES -->
+    <section class="section section--soft" id="combos">
+      <div class="wrap">
+        <header class="sec-head sec-head--combos">
+          <p class="kicker">Combos</p>
+          <h2>Selecciones listas para llevar</h2>
+          <div class="combos-mascots" aria-hidden="true">
+            <img class="combos-mascots__squirrel" src="assets/ardilla-mascota.webp" alt="" width="340" height="359" loading="lazy">
+            <img class="combos-mascots__peanut" src="assets/mani-mascota.webp" alt="" width="220" height="300" loading="lazy">
+          </div>
+        </header>
+        <div id="combosGrid" class="combos"></div>
+      </div>
+    </section>
+
+    <!-- 4. ORDEN: 2. DESPUÉS EL RESTO DE LOS PRODUCTOS (CATÁLOGO) -->
     <section class="section" id="catalogo">
       <div class="wrap">
         <header class="sec-head sec-head--row">
@@ -94,11 +115,12 @@
             </button>
           </div>
 
+          <!-- 3. ORGANIZACIÓN POR CATEGORÍAS (Aceitunas, Aceites, Mieles) -->
           <div class="chips" id="chips" role="group" aria-label="Categorías">
             <button class="chip is-on" data-cat="todos" type="button">Todos</button>
-            <button class="chip" data-cat="secos" type="button">Frutos secos</button>
-            <button class="chip" data-cat="deshidratados" type="button">Deshidratados</button>
-            <button class="chip" data-cat="mixes" type="button">Mixes</button>
+            <button class="chip" data-cat="aceitunas" type="button">Aceitunas</button>
+            <button class="chip" data-cat="aceites" type="button">Aceites</button>
+            <button class="chip" data-cat="mieles" type="button">Mieles</button>
           </div>
 
           <label class="search">
@@ -109,17 +131,6 @@
 
         <div id="grid" class="grid" aria-live="polite"></div>
         <p id="empty" class="empty" hidden>No encontramos ese producto. Probá con otra palabra o escribinos por WhatsApp.</p>
-      </div>
-    </section>
-
-    <!-- COMBOS -->
-    <section class="section section--soft" id="combos">
-      <div class="wrap">
-        <header class="sec-head">
-          <p class="kicker">Combos</p>
-          <h2>Selecciones listas para llevar</h2>
-        </header>
-        <div id="combosGrid" class="combos"></div>
       </div>
     </section>
 
@@ -144,12 +155,13 @@
       </div>
     </section>
 
-    <!-- ENVÍOS Y RETIROS -->
+    <!-- ENVÍOS Y RETIROS (Aclaración de compras mayores a $22.000) -->
     <section class="section" id="envios">
       <div class="wrap">
         <header class="sec-head">
           <p class="kicker">Envíos y retiros</p>
           <h2>Te lo llevamos o lo retirás</h2>
+          <p class="sec-head__sub">Los envíos a domicilio son a partir de compras mayores a $22.000.</p>
         </header>
 
         <div class="ship">
@@ -157,19 +169,19 @@
             <span class="ship__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.8" fill="currentColor"/><circle cx="17" cy="17.5" r="1.8" fill="currentColor"/></svg></span>
             <h3>Zona Este</h3>
             <p class="ship__big">Envío gratis</p>
-            <p>Pedí por la web y te lo llevamos sin costo. Consultanos si tu localidad entra en la zona.</p>
+            <p>Pedí por la web y te lo llevamos sin costo en compras mayores a $22.000. Consultanos si tu localidad entra en la zona.</p>
           </article>
           <article class="ship__item">
             <span class="ship__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
             <h3>Resto de Mendoza</h3>
             <p class="ship__big">A coordinar</p>
-            <p>Acordamos el envío por WhatsApp según tu ubicación.</p>
+            <p>Acordamos el envío por WhatsApp según tu ubicación en compras mayores a $22.000.</p>
           </article>
           <article class="ship__item">
             <span class="ship__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
             <h3>Todo el país</h3>
             <p class="ship__big">A coordinar</p>
-            <p>Coordinamos el envío y la forma de entrega por WhatsApp.</p>
+            <p>Coordinamos el envío y la forma de entrega por WhatsApp en compras mayores a $22.000.</p>
           </article>
         </div>
 
@@ -178,7 +190,7 @@
             <p class="kicker">Retiros</p>
             <h3>Retirá en San Martín</h3>
             <p>San Martín, Mendoza (M5507)</p>
-            <p class="muted">Coordinamos día y horario por WhatsApp.</p>
+            <p class="muted">Coordinamos día y horario por WhatsApp (sin mínimo de compra para retiros).</p>
             <div class="pickup__btns">
               <a class="btn btn--primary" id="mapsLink" target="_blank" rel="noopener" href="#">Cómo llegar</a>
               <a class="btn btn--outline" data-wa="Hola La Toscana! Quiero coordinar un retiro." href="#contacto">Coordinar retiro</a>
@@ -284,10 +296,10 @@
         </label>
         <label>Entrega
           <select id="fDelivery" name="delivery">
-            <option value="Envío gratis (Zona Este)">Envío gratis a Zona Este</option>
+            <option value="Envío gratis (Zona Este)">Envío gratis · Zona Este (desde $22.000)</option>
             <option value="Retiro en San Martín, Mendoza">Retiro en San Martín, Mendoza</option>
-            <option value="Envío a coordinar (otras zonas de Mendoza)">Envío a coordinar · otras zonas de Mendoza</option>
-            <option value="Envío a coordinar (resto del país)">Envío a coordinar · todo el país</option>
+            <option value="Envío a coordinar (otras zonas de Mendoza)">Envío a coordinar · Mendoza (desde $22.000)</option>
+            <option value="Envío a coordinar (resto del país)">Envío a coordinar · todo el país (desde $22.000)</option>
           </select>
         </label>
         <label>Localidad
@@ -306,10 +318,55 @@
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.3 1.3-1.8 1.4-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.6.3.1.2.1.8-.1 1.5Z"/></svg>
         Enviar pedido por WhatsApp
       </button>
-      <p class="drawer__hint">Confirmamos precios y disponibilidad por WhatsApp.</p>
+      <p class="drawer__hint">Confirmamos precios y disponibilidad por WhatsApp. Envíos desde $22.000.</p>
       <button class="btn-link" id="clearCart" type="button">Vaciar pedido</button>
     </div>
   </aside>
+
+  <!-- 1. MENÚ DE PRODUCTO AL HACER CLIC EN UNA FOTOGRAFÍA (ESTILO FS) -->
+  <div class="modal" id="prodModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal__overlay" id="prodModalOverlay"></div>
+    <div class="modal__card" id="prodModalCard">
+      <button class="x modal__close" id="closeProdModal" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="modal__grid">
+        <!-- Carrusel de fotos del producto -->
+        <div class="modal__media" id="modalMedia"></div>
+
+        <!-- Información del producto y selector de opciones -->
+        <div class="modal__info">
+          <div class="modal__tags">
+            <span class="card__tag" id="modalTag"></span>
+            <span class="bulto-tag" id="modalBultoTag" hidden></span>
+            <span class="sale-tag" id="modalSaleTag" hidden></span>
+          </div>
+
+          <h2 class="modal__title" id="modalTitle"></h2>
+          <p class="modal__desc" id="modalDesc"></p>
+
+          <div class="modal__section">
+            <span class="modal__label">Presentación:</span>
+            <div class="sizes" id="modalSizes" role="group" aria-label="Presentaciones"></div>
+          </div>
+
+          <!-- Precio anterior tachado y precio actual (Requisito 7) -->
+          <div class="modal__price-wrap" id="modalPriceWrap"></div>
+
+          <!-- Selector de cantidad y Agregar al carrito -->
+          <div class="buy modal__buy">
+            <div class="qty" role="group" aria-label="Cantidad">
+              <button type="button" id="modalQtyDec" aria-label="Menos">−</button>
+              <output id="modalQtyVal">1</output>
+              <button type="button" id="modalQtyInc" aria-label="Más">+</button>
+            </div>
+            <button type="button" class="btn btn--primary" id="modalAddToCart">Agregar al pedido</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

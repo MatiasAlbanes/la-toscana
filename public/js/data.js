@@ -11,64 +11,158 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
   instagramUser: "@latoscana_sl",
   facebook: "https://www.facebook.com/share/1HtwywQwwg/?mibextid=wwXIfr",
   mapsLink: "https://www.google.com/maps/search/M5507%20San%20Mart%C3%ADn%2C%20Mendoza%2C%20Argentina/@-33.1105,-68.3901,17z?hl=es",
-  mapsEmbed: "https://www.google.com/maps?q=M5507%20San%20Mart%C3%ADn%2C%20Mendoza%2C%20Argentina&output=embed",
+  mapsEmbed: "https://www.openstreetmap.org/export/embed.html?bbox=-68.4301%2C-33.1205%2C-68.3501%2C-33.1005&layer=mapnik&marker=-33.1105%2C-68.3901",
 
-  /* Presentaciones (según las notas) */
+  /* Mínimo para envíos a domicilio */
+  envioMinimo: 22000,
+
+  /* Presentaciones */
   minorista: ["250 g", "500 g", "1 kg"],
   mayoristaMix: ["Mix 3 kg", "Mix 5 kg"],
   mayoristaBulto: ["Bulto cerrado 7 kg", "Bulto cerrado 10 kg"],
 
   /* ---------------------------------------------------------
-     COMBOS (van en portada).
-     Mientras la lista esté vacía se muestra el cartel
-     "Muy pronto". Para publicarlos, agregá objetos así:
-
-     {
-       nombre: "Combo Merienda",
-       descripcion: "Almendras + pasas de uva + nueces",
-       incluye: ["Almendras 250 g", "Pasas de uva 250 g", "Nueces 250 g"],
-       precio: "$ 0.000",          // opcional
-       etiqueta: "Más pedido"      // opcional
-     }
+     3. CATEGORÍAS PRINCIPALES
+     Se pueden crear, editar y eliminar desde el panel.
      --------------------------------------------------------- */
-  combos: [],
+  categorias: [
+    { id: "aceitunas", nombre: "Aceitunas", icon: "🫒",
+      desc: "Selección de las mejores aceitunas mendocinas en salmuera y condimentadas." },
+    { id: "aceites", nombre: "Aceites", icon: "🫗",
+      desc: "Aceites de oliva virgen extra de primera prensada en frío." },
+    { id: "mieles", nombre: "Mieles", icon: "🍯",
+      desc: "Miel pura de abejas 100% natural, multiflores y de monte." }
+  ],
+
+  /* ---------------------------------------------------------
+     4. COMBOS Y PROMOCIONES (van en primer lugar en la tienda)
+     --------------------------------------------------------- */
+  combos: [
+    {
+      id: "combo-degustacion",
+      nombre: "Combo Degustación Mendoza",
+      etiqueta: "MÁS ELEGIDO",
+      descripcion: "El combo ideal para disfrutar de los sabores más nobles de nuestra tierra.",
+      incluye: ["1 Aceite de Oliva Extra Virgen 500 ml", "1 Frasco de Aceitunas Verdes Descarozadas 500 g", "1 Frasco de Aceitunas Negras Naturales 500 g", "1 Miel Pura de Monte 500 g"],
+      precio: 18500,
+      precioAnterior: 22000,
+      descuento: 15,
+      img: "assets/hero-productos.webp",
+      imagenes: ["assets/hero-productos.webp"],
+      activo: true,
+      orden: 0
+    },
+    {
+      id: "combo-picada-gourmet",
+      nombre: "Combo Picada & Olivas",
+      etiqueta: "OFERTA ESPECIAL",
+      descripcion: "La combinación perfecta para tus tablas y reuniones con amigos y familia.",
+      incluye: ["1 Aceitunas Verdes Rellenas 500 g", "1 Aceitunas Negras Condimentadas 500 g", "1 Aceite de Oliva Intenso Varietal 500 ml", "1 Frasco de Mix de Frutos Secos 250 g"],
+      precio: 16800,
+      precioAnterior: 21000,
+      descuento: 20,
+      img: "assets/hero-productos.webp",
+      imagenes: ["assets/hero-productos.webp"],
+      activo: true,
+      orden: 1
+    },
+    {
+      id: "combo-salud-natural",
+      nombre: "Combo Dulzura & Salud",
+      etiqueta: "SUPER PROMO",
+      descripcion: "Nutrición y energía 100% natural para todos los días.",
+      incluye: ["2 Mieles Puras de Abejas 500 g", "1 Aceite de Oliva Extra Virgen Primera Prensada 1 L", "1 Frasco de Aceitunas Verdes Clásicas 1 kg"],
+      precio: 23500,
+      precioAnterior: 27500,
+      descuento: 15,
+      img: "assets/hero-productos.webp",
+      imagenes: ["assets/hero-productos.webp"],
+      activo: true,
+      orden: 2
+    }
+  ],
 
   /* ---------------------------------------------------------
      PRODUCTOS
-     cat: "secos" | "deshidratados" | "mixes"
-     icon: nombre del dibujo (ver js/app.js → ICONS)
-     precio: opcional → { "250 g": "$ 0", "500 g": "$ 0", "1 kg": "$ 0" }
-             Si no hay precio se muestra "Consultar precio".
-     may: presentaciones mayoristas (si no se define, usa bulto cerrado)
+     cat: id de categoría (aceitunas | aceites | mieles)
+     unidadesBulto: configurable desde el panel
+     descuento: porcentaje editable (ej: 20 -> -20% OFF)
+     imagenes: arreglo de fotos para el carrusel
      --------------------------------------------------------- */
   productos: [
-    { id: "almendras", nombre: "Almendras", cat: "secos", icon: "almendra", bg: "cream",
-      desc: "Para el snack del día, la granola o la repostería." },
-    { id: "nueces", nombre: "Nueces", cat: "secos", icon: "nuez", bg: "lime",
-      desc: "Clásicas para ensaladas, budines y tortas." },
-    { id: "castanas", nombre: "Castañas de cajú", cat: "secos", icon: "caju", bg: "cream",
-      desc: "Suaves y cremosas, ideales para picar o cocinar." },
-    { id: "pistachos", nombre: "Pistachos", cat: "secos", icon: "pistacho", bg: "lime",
-      desc: "Para disfrutar de a uno o decorar tus postres." },
-    { id: "avellanas", nombre: "Avellanas", cat: "secos", icon: "avellana", bg: "cream",
-      desc: "Infaltables en pastelería y combinaciones dulces." },
-    { id: "mani", nombre: "Maní", cat: "secos", icon: "mani", bg: "lime",
-      desc: "El picoteo de siempre, para toda la familia." },
-    { id: "pasas", nombre: "Pasas de uva", cat: "deshidratados", icon: "pasas", bg: "cream",
-      desc: "Dulces y prácticas para panes, budines y mixes." },
-    { id: "mix", nombre: "Mix de frutos secos", cat: "mixes", icon: "mix", bg: "lime",
-      desc: "Variedad en una sola bolsa, lista para llevar.",
-      may: ["Mix 3 kg", "Mix 5 kg"] }
+    {
+      id: "aceitunas-verdes-descarozadas",
+      nombre: "Aceitunas Verdes Descarozadas",
+      desc: "Aceitunas verdes de primera selección, tiernas y sin carozo, en salmuera equilibrada.",
+      cat: "aceitunas", icon: "aceituna", bg: "lime",
+      img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
+      unidadesBulto: 24, descuento: 25, may: null,
+      precio: { "250 g": 3000, "500 g": 5800, "1 kg": 10500 }
+    },
+    {
+      id: "aceitunas-negras-naturales",
+      nombre: "Aceitunas Negras Naturales",
+      desc: "Aceitunas negras maduradas al árbol, de sabor profundo y textura carnosa tradicional.",
+      cat: "aceitunas", icon: "aceituna", bg: "cream",
+      img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
+      unidadesBulto: 12, descuento: 0, may: null,
+      precio: { "250 g": 3400, "500 g": 6400, "1 kg": 11800, "Bulto cerrado 7 kg": 72000, "Bulto cerrado 10 kg": 99000 }
+    },
+    {
+      id: "aceitunas-verdes-rellenas",
+      nombre: "Aceitunas Verdes Rellenas",
+      desc: "Rellenas con pasta de pimientos rojos seleccionados, ideales para picadas y cócteles.",
+      cat: "aceitunas", icon: "aceituna", bg: "lime",
+      img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
+      unidadesBulto: 12, descuento: 15, may: null,
+      precio: { "250 g": 3800, "500 g": 7200, "1 kg": 13200, "Bulto cerrado 7 kg": 82000, "Bulto cerrado 10 kg": 112000 }
+    },
+    {
+      id: "aceite-oliva-extra-virgen",
+      nombre: "Aceite de Oliva Extra Virgen Clásico",
+      desc: "Primera extracción en frío de olivas mendocinas. Acidez menor a 0.5%, frutado y equilibrado.",
+      cat: "aceites", icon: "aceite", bg: "cream",
+      img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
+      unidadesBulto: 6, descuento: 20, may: null,
+      precio: { "250 g": 4500, "500 g": 8200, "1 kg": 15500, "Bulto cerrado 7 kg": 95000, "Bulto cerrado 10 kg": 132000 }
+    },
+    {
+      id: "aceite-oliva-varietal-arauco",
+      nombre: "Aceite de Oliva Varietal Arauco Intenso",
+      desc: "Elaborado con varietal Arauco autóctono. Notas herbáceas, picante y amargo característico de alta gama.",
+      cat: "aceites", icon: "aceite", bg: "lime",
+      img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
+      unidadesBulto: 6, descuento: 0, may: null,
+      precio: { "250 g": 5200, "500 g": 9600, "1 kg": 17900, "Bulto cerrado 7 kg": 110000, "Bulto cerrado 10 kg": 150000 }
+    },
+    {
+      id: "miel-pura-multiflores",
+      nombre: "Miel Pura de Abejas Multiflores",
+      desc: "Miel 100% pura y cruda de floración de praderas y alfalfa. Textura suave, dorada y aromática.",
+      cat: "mieles", icon: "miel", bg: "cream",
+      img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
+      unidadesBulto: 12, descuento: 15, may: null,
+      precio: { "250 g": 2900, "500 g": 5300, "1 kg": 9800, "Bulto cerrado 7 kg": 61000, "Bulto cerrado 10 kg": 84000 }
+    },
+    {
+      id: "miel-pura-monte-quebracho",
+      nombre: "Miel Pura de Monte y Algarrobo",
+      desc: "Cosechada de flora nativa de monte. Color ámbar oscuro, notas balsámicas e intensas propiedades.",
+      cat: "mieles", icon: "miel", bg: "lime",
+      img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
+      unidadesBulto: 12, descuento: 0, may: null,
+      precio: { "250 g": 3300, "500 g": 5900, "1 kg": 10900, "Bulto cerrado 7 kg": 67000, "Bulto cerrado 10 kg": 92000 }
+    }
   ],
 
   /* Preguntas frecuentes */
   faq: [
     { q: "¿Qué presentaciones tienen?",
-      a: "Minorista: bolsas de 250 g, 500 g y 1 kg. Mayorista: mixes de 3 kg y 5 kg, y bultos cerrados de 7 kg y 10 kg." },
+      a: "Minorista: bolsas de 250 g, 500 g y 1 kg. Mayorista: bultos cerrados según cada producto." },
     { q: "¿Cómo hago mi pedido?",
       a: "Elegí tus productos y presentaciones, tocá “Agregar” y abrí “Mi pedido”. Al enviarlo se abre WhatsApp con tu pedido listo y lo terminamos de coordinar por ahí." },
-    { q: "¿Hacen envíos?",
-      a: "Sí. El envío es gratis a Zona Este. Para el resto de Mendoza y para todo el país lo coordinamos por WhatsApp." },
+    { q: "¿Cuáles son las condiciones de envío?",
+      a: "Los envíos a domicilio son a partir de compras mayores a $22.000. El envío es sin costo en Zona Este. Para retiros en San Martín no hay mínimo de compra." },
     { q: "¿Puedo retirar mi pedido?",
       a: "Sí, tenemos retiros en San Martín, Mendoza. Coordinamos el día y el horario por WhatsApp." },
     { q: "¿Los precios son definitivos?",
