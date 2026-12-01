@@ -773,6 +773,10 @@
           const input = $(`[data-new-size="${kind}"]`, $("#pPrices", m));
           const size = (input.value || "").trim();
           if (!size) { input.focus(); return; }
+          if (isOilOlive(f.cat) && is250(size)) {
+            toast("⚠️ En aceites y aceitunas no se ofrece la presentación de 250 g");
+            return;
+          }
           if (f.tamanosMin.includes(size) || f.tamanosMay.includes(size)) {
             toast("⚠️ Esa presentación ya existe");
             return;
