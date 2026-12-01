@@ -38,12 +38,47 @@
     return Number.isFinite(n) && n > 0 ? Math.min(99, Math.round(n * 100) / 100) : 0;
   }
 
+  function mayoristaUnitInfo(size, mode = state.mode) {
+    if (mode !== "may" || !size) return { mult: 1, kind: null };
+    const s = String(size);
+    const kgMatch = s.match(/(\d+(?:[.,]\d+)?)\s*(?:kgs?|kilos?)\b/i);
+    if (kgMatch) {
+      const mult = Number(kgMatch[1].replace(",", "."));
+      if (Number.isFinite(mult) && mult > 0) return { mult, kind: "kg" };
+    }
+    const udMatch = s.match(/(\d+)\s*(?:uds?|unid(?:ades)?|unidades?|u\.)\b/i);
+    if (udMatch) {
+      const mult = Number(udMatch[1]);
+      if (Number.isFinite(mult) && mult > 0) return { mult, kind: "ud" };
+    }
+    return { mult: 1, kind: null };
+  }
+
   function getProductPrices(p, size, mode = state.mode) {
-    if (!p.precio || p.precio[size] == null || p.precio[size] === "") return { orig: null, final: null, discount: 0 };
+    if (!p.precio || p.precio[size] == null || p.precio[size] === "") {
+      return { orig: null, final: null, discount: 0, mult: 1, unitKind: null, cartOrig: null, cartPrice: null };
+    }
     const orig = Number(p.precio[size]);
     const discount = discountFor(p, mode);
     const final = discount > 0 ? Math.round(orig * (1 - discount / 100)) : orig;
-    return { orig, final, discount };
+    const { mult, kind } = mayoristaUnitInfo(size, mode);
+    const cartOrig = mult > 1 ? Math.round(orig * mult) : orig;
+    const cartPrice = mult > 1 ? Math.round(final * mult) : final;
+    return { orig, final, discount, mult, unitKind: kind, cartOrig, cartPrice };
+  }
+
+  function renderPriceHtml(prices, emptyText = "Consultar precio") {
+    const { orig, final, discount, mult, unitKind, cartPrice } = prices;
+    if (final == null) return emptyText;
+    const main = discount > 0 && orig != null
+      ? `<span class="price__old">${fmt(orig)}</span> <strong class="price--sale">${fmt(final)}</strong>`
+      : `<strong>${fmt(final)}</strong>`;
+    if (mult > 1 && cartPrice != null) {
+      const unitSuffix = unitKind === "kg" ? " /kg" : " c/u";
+      const totalLabel = unitKind === "kg" ? "Total bulto" : "Total pack";
+      return `${main}${unitSuffix}<span style="display:block;font-size:.78rem;color:var(--muted);margin-top:2px">${totalLabel}: ${fmt(cartPrice)}</span>`;
+    }
+    return main;
   }
 
   /* ---------- Ilustraciones SVG fallback ---------- */
@@ -99,11 +134,19 @@
   const sizesFor = (p) => state.mode === "min" ? minoristaFor(p) : mayoristaFor(p);
 
   // Mínimo de unidades para comprar en mayorista (aceites y aceitunas: 6).
-  const minMayQty = (p, mode = state.mode) => {
+  const minMayUnits = (p, mode = state.mode) => {
     if (mode !== "may") return 1;
     const n = Number(p && p.minMayorista);
     if (Number.isFinite(n) && n > 1) return Math.floor(n);
     return isOilOlive(p) ? 6 : 1;
+  };
+
+  const minMayQty = (p, mode = state.mode, size = null) => {
+    const units = minMayUnits(p, mode);
+    if (units <= 1) return 1;
+    const info = mayoristaUnitInfo(size, mode);
+    if (info.kind === "ud" && info.mult > 1) return Math.max(1, Math.ceil(units / info.mult));
+    return units;
   };
 
   // Foto distinta para mayorista cuando el panel la define.
@@ -235,18 +278,13 @@
     grid.innerHTML = list.map((p, i) => {
       const key = p.id + "|" + state.mode;
       const sizes = sizesFor(p);
-      const minQ = minMayQty(p);
-      const st = ui[key] || (ui[key] = { size: sizes[0], qty: minQ });
-      const { orig, final, discount } = getProductPrices(p, st.size);
-
-      let priceHtml = "Consultar precio";
-      if (final != null) {
-        if (discount > 0 && orig != null) {
-          priceHtml = `<span class="price__old">${fmt(orig)}</span> <strong class="price--sale">${fmt(final)}</strong>`;
-        } else {
-          priceHtml = `<strong>${fmt(final)}</strong>`;
-        }
-      }
+      const st = ui[key] || (ui[key] = { size: sizes[0], qty: minMayQty(p, state.mode, sizes[0]) });
+      if (!sizes.includes(st.size)) st.size = sizes[0];
+      const minQ = minMayQty(p, state.mode, st.size);
+      if (st.qty < minQ) st.qty = minQ;
+      const prices = getProductPrices(p, st.size);
+      const { discount } = prices;
+      const priceHtml = renderPriceHtml(prices);
 
       const images = imagesFor(p);
       const mediaHtml = images.length
@@ -352,24 +390,20 @@
     if (sizeBtn) {
       st.size = sizeBtn.dataset.size;
       $$(".size", card).forEach(b => b.setAttribute("aria-pressed", b === sizeBtn));
-      const { orig, final, discount } = getProductPrices(p, st.size);
-      const priceCont = $("[data-price]", card);
-      if (priceCont) {
-        if (final != null) {
-          priceCont.innerHTML = discount > 0 && orig != null
-            ? `<span class="price__old">${fmt(orig)}</span> <strong class="price--sale">${fmt(final)}</strong>`
-            : `<strong>${fmt(final)}</strong>`;
-        } else {
-          priceCont.innerHTML = "Consultar precio";
-        }
+      const minQ = minMayQty(p, state.mode, st.size);
+      if (st.qty < minQ) {
+        st.qty = minQ;
+        $("output", card).textContent = st.qty;
       }
+      const priceCont = $("[data-price]", card);
+      if (priceCont) priceCont.innerHTML = renderPriceHtml(getProductPrices(p, st.size));
       return;
     }
 
     // Clic en cantidad +/-
     const qBtn = e.target.closest("[data-q]");
     if (qBtn) {
-      const minQ = minMayQty(p);
+      const minQ = minMayQty(p, state.mode, st.size);
       st.qty = Math.min(999, Math.max(minQ, st.qty + Number(qBtn.dataset.q)));
       $("output", card).textContent = st.qty;
       return;
@@ -377,8 +411,8 @@
 
     // Clic en botón Agregar
     if (e.target.closest("[data-add]")) {
-      const { final } = getProductPrices(p, st.size);
-      const minQ = minMayQty(p);
+      const { cartPrice } = getProductPrices(p, st.size);
+      const minQ = minMayQty(p, state.mode, st.size);
       st.qty = Math.max(minQ, st.qty);
       addToCart({
         id: p.id,
@@ -386,8 +420,9 @@
         size: st.size,
         mode: state.mode,
         qty: st.qty,
-        price: final,
-        min: minQ
+        price: cartPrice,
+        min: minQ,
+        totalized: true
       });
       toast(`✔ ${st.qty} × ${p.nombre} (${st.size}) agregado${minQ > 1 ? ` · mínimo ${minQ} u.` : ""}`);
       st.qty = minQ;
@@ -407,7 +442,7 @@
     activeModalProd = p;
     const sizes = sizesFor(p);
     activeModalSize = sizes[0];
-    activeModalMin = minMayQty(p);
+    activeModalMin = minMayQty(p, state.mode, activeModalSize);
     activeModalQty = activeModalMin;
 
     const modal = $("#prodModal");
@@ -481,7 +516,18 @@
       $$("[data-msize]", sizesEl).forEach(btn => {
         btn.onclick = () => {
           activeModalSize = btn.dataset.msize;
+          activeModalMin = minMayQty(p, state.mode, activeModalSize);
+          activeModalQty = Math.max(activeModalMin, activeModalQty);
           $$("[data-msize]", sizesEl).forEach(b => b.setAttribute("aria-pressed", b === btn));
+          const qtyVal = $("#modalQtyVal");
+          if (qtyVal) qtyVal.textContent = activeModalQty;
+          const minNote = $("#modalMin");
+          if (minNote) {
+            minNote.textContent = activeModalMin > 1
+              ? `Mínimo ${activeModalMin} unidades para compra mayorista.`
+              : "";
+            minNote.hidden = activeModalMin <= 1;
+          }
           updateModalPrice();
         };
       });
@@ -543,19 +589,10 @@
 
   function updateModalPrice() {
     if (!activeModalProd || !activeModalSize) return;
-    const { orig, final, discount } = getProductPrices(activeModalProd, activeModalSize);
+    const prices = getProductPrices(activeModalProd, activeModalSize);
     const wrap = $("#modalPriceWrap");
     if (!wrap) return;
-
-    if (final != null) {
-      if (discount > 0 && orig != null) {
-        wrap.innerHTML = `<span class="price__old">${fmt(orig)}</span> <strong class="price--sale">${fmt(final)}</strong>`;
-      } else {
-        wrap.innerHTML = `<strong>${fmt(final)}</strong>`;
-      }
-    } else {
-      wrap.innerHTML = "<span>Consultar precio</span>";
-    }
+    wrap.innerHTML = renderPriceHtml(prices);
   }
 
   function closeProductModal() {
@@ -588,7 +625,7 @@
 
   $("#modalAddToCart")?.addEventListener("click", () => {
     if (!activeModalProd || !activeModalSize) return;
-    const { final } = getProductPrices(activeModalProd, activeModalSize);
+    const { cartPrice } = getProductPrices(activeModalProd, activeModalSize);
     const qty = Math.max(activeModalMin, activeModalQty);
     addToCart({
       id: activeModalProd.id,
@@ -596,7 +633,7 @@
       size: activeModalSize,
       mode: state.mode,
       qty,
-      price: final,
+      price: cartPrice,
       min: activeModalMin
     });
     toast(`✔ ${qty} × ${activeModalProd.nombre} (${activeModalSize}) agregado${activeModalMin > 1 ? ` · mínimo ${activeModalMin} u.` : ""}`);
