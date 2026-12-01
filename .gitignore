@@ -2,3 +2,6 @@ node_modules/
 .wrangler/
 .dev.vars
 data/
+# Configs locales (IDs de la base de pruebas y del dominio propio)
+wrangler.pruebas.jsonc
+wrangler.dominio.jsonc
