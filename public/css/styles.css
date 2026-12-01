@@ -166,8 +166,19 @@ h1, h2, .sec-head h2 { font-family: var(--serif); font-weight: 500; letter-spaci
 .sec-head--combos { position: relative; max-width: none; padding-right: clamp(250px, 24vw, 330px); }
 .combos-mascots { position: absolute; right: 4px; bottom: -14px; display: flex; align-items: flex-end; pointer-events: none; }
 .combos-mascots img { height: auto; filter: drop-shadow(0 16px 20px rgba(42,26,18,.16)); }
-.combos-mascots__squirrel { width: clamp(120px, 13vw, 172px); transform: rotate(-3deg); }
-.combos-mascots__peanut { width: clamp(76px, 8vw, 108px); margin-left: -24px; transform: rotate(7deg) translateY(2px); }
+.combos-mascots__squirrel { width: clamp(120px, 13vw, 172px); transform: rotate(-3deg); animation: mascot-squirrel 3.6s ease-in-out infinite; }
+.combos-mascots__peanut { width: clamp(76px, 8vw, 108px); margin-left: -24px; transform: rotate(7deg) translateY(2px); animation: mascot-peanut 2.4s ease-in-out infinite .25s; }
+@keyframes mascot-squirrel {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  8% { transform: rotate(-4deg) translateY(-14px); }
+  16% { transform: rotate(-2deg) translateY(0); }
+  24% { transform: rotate(-4deg) translateY(-7px); }
+  32% { transform: rotate(-3deg) translateY(0); }
+}
+@keyframes mascot-peanut {
+  0%, 100% { transform: rotate(7deg) translateY(2px); }
+  50% { transform: rotate(10deg) translateY(-9px); }
+}
 
 /* ---------- Catálogo ---------- */
 .toolbar {
@@ -205,6 +216,7 @@ h1, h2, .sec-head h2 { font-family: var(--serif); font-weight: 500; letter-spaci
 .card:hover .card__art svg { transform: scale(1.06); }
 .card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
 .card__bulto { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; font-weight: 600; color: var(--muted); }
+.card__min { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; font-weight: 700; color: #8A4A12; background: #FFF1D8; border: 1px solid #E8C98A; padding: 3px 8px; border-radius: 999px; }
 .card__tag { position: absolute; top: 12px; left: 12px; z-index: 1; background: rgba(255,255,255,.85); color: var(--ink); font-weight: 600; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 6px; }
 .card__body { display: flex; flex-direction: column; gap: 10px; padding: 18px 18px 18px; flex: 1; }
 .card h3 { font-family: var(--serif); font-weight: 500; font-size: 1.35rem; line-height: 1.15; letter-spacing: -.01em; color: var(--ink); }
@@ -521,6 +533,17 @@ h1, h2, .sec-head h2 { font-family: var(--serif); font-weight: 500; letter-spaci
   border: 1px solid var(--line); aspect-ratio: 1 / 1; display: grid; place-items: center;
 }
 .modal__media img { width: 100%; height: 100%; object-fit: cover; }
+/* Foto única: se muestra completa, sin recortes y con la interfaz adaptada */
+.modal__media--single {
+  aspect-ratio: auto; max-height: min(72vh, 640px); padding: 8px;
+  background: #fff;
+}
+.modal__media--single .modal__img-single {
+  width: 100%; height: auto; max-height: min(72vh, 632px);
+  object-fit: contain; object-position: center; display: block; border-radius: 10px;
+}
+/* Carrusel dentro del modal: marco fijo pero foto completa */
+.modal__media .card-carousel__slide img { object-fit: contain; object-position: center; background: #fff; }
 .modal__media-track { display: flex; width: 100%; height: 100%; transition: transform .3s ease; }
 .modal__media-slide { flex: 0 0 100%; width: 100%; height: 100%; }
 .modal__info { display: flex; flex-direction: column; gap: 14px; }
@@ -529,6 +552,7 @@ h1, h2, .sec-head h2 { font-family: var(--serif); font-weight: 500; letter-spaci
 .modal__desc { font-size: .92rem; color: var(--muted); line-height: 1.5; }
 .modal__section { display: grid; gap: 6px; }
 .modal__label { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.modal__min { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: .78rem; font-weight: 700; color: #8A4A12; background: #FFF1D8; border: 1px solid #E8C98A; padding: 4px 10px; border-radius: 999px; }
 .modal__price-wrap { font-size: .95rem; font-weight: 500; color: var(--muted); }
 .modal__price-wrap strong { font-size: 1.7rem; font-weight: 600; color: var(--ink); }
 .modal__price-wrap strong.price--sale { color: #D6452A; }
@@ -541,5 +565,7 @@ h1, h2, .sec-head h2 { font-family: var(--serif); font-weight: 500; letter-spaci
   .modal__card { width: 100%; max-height: 85vh; border-radius: 20px 20px 0 0; padding: 20px; }
   .modal__grid { grid-template-columns: 1fr; gap: 18px; }
   .modal__media { aspect-ratio: 4 / 3; }
+  .modal__media--single { aspect-ratio: auto; max-height: 46vh; }
+  .modal__media--single .modal__img-single { max-height: calc(46vh - 16px); }
   .hero__main-art { max-width: 100%; }
 }

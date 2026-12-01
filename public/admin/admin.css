@@ -224,3 +224,21 @@ body.admin { background: var(--paper); min-height: 100vh; }
   .a-btn-arrow { width: 30px; height: 26px; }
   .a-gallery-item { width: 78px; height: 78px; }
 }
+
+/* Presentaciones personalizadas y foto mayorista */
+.a-price { position: relative; padding-top: 2px; }
+.a-price__name { padding-right: 18px; line-height: 1.2; }
+.a-size-rm {
+  position: absolute; top: 0; right: 0; width: 18px; height: 18px;
+  display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: transparent; color: #8A2410; font-size: .68rem; line-height: 1; cursor: pointer;
+}
+.a-size-rm:hover { background: #FFE3DA; }
+.a-size-add { display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.a-size-add input {
+  width: 138px; max-width: 100%; padding: 8px 10px;
+  border: 2px solid var(--line-2); border-radius: 10px; font: inherit; font-size: .8rem;
+}
+.a-size-add input:focus { outline: 0; box-shadow: 0 0 0 4px var(--lime); }
+.a-gallery--may .a-gallery-item { border-color: #E8C98A; }
+.a-gallery--may .a-gallery-tag { background: #FFF1D8; color: #8A4A12; }

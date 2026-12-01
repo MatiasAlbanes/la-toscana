@@ -99,10 +99,31 @@
     return Number.isFinite(n) ? n : null;
   }
 
-  const sizesOf = (p) => ({
-    min: S.config?.minorista || ["250 g", "500 g", "1 kg"],
-    may: p.may || S.config?.mayoristaBulto || ["Bulto cerrado 7 kg", "Bulto cerrado 10 kg"]
-  });
+  const OIL_OLIVE = ["aceites", "aceitunas"];
+  const isOilOlive = (cat) => OIL_OLIVE.includes(cat);
+  const is250 = (s) => /^250\s*(g|gr|gramos)\.?$/i.test(String(s).trim());
+
+  const sizesOf = (p) => {
+    p = p || {};
+    let min = Array.isArray(p.tamanosMin) && p.tamanosMin.length
+      ? p.tamanosMin.slice()
+      : (S.config?.minorista || ["250 g", "500 g", "1 kg"]).slice();
+    if (isOilOlive(p.cat)) min = min.filter(s => !is250(s));
+    if (!min.length) min = ["500 g", "1 kg"];
+
+    const may = Array.isArray(p.tamanosMay) && p.tamanosMay.length
+      ? p.tamanosMay.slice()
+      : (p.may || S.config?.mayoristaBulto || ["Bulto cerrado 7 kg", "Bulto cerrado 10 kg"]).slice();
+
+    return { min, may };
+  };
+
+  const minMayDefault = (cat) => isOilOlive(cat) ? 6 : "";
+  const minMayOf = (p) => {
+    const n = Number(p && p.minMayorista);
+    if (Number.isFinite(n) && n > 1) return Math.floor(n);
+    return isOilOlive(p && p.cat) ? 6 : 1;
+  };
 
   const pwGen = () => {
     const al = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -456,6 +477,8 @@
             <b>${esc(p.nombre)}</b>
             <span class="a-chip">${esc(catLabel(p.cat))}</span>
             ${p.unidadesBulto ? `<span class="a-chip" style="background:var(--cream);border-color:var(--brown)">📦 ${esc(p.unidadesBulto)} un./bulto</span>` : ""}
+            ${minMayOf(p) > 1 ? `<span class="a-chip" style="background:#FFF1D8;border-color:#E8C98A;color:#8A4A12">Mayorista desde ${minMayOf(p)} u.</span>` : ""}
+            ${p.imgMay ? '<span class="a-chip">📷 Foto mayorista</span>' : ""}
             ${p.descuento > 0 ? `<span class="a-chip" style="background:#FFE3DA;color:#8A2410;border-color:#D6452A">-${p.descuento}% OFF</span>` : ""}
             ${p.activo ? "" : '<span class="a-chip a-chip--off">Oculto</span>'}
           </div>
@@ -472,7 +495,7 @@
     const v = $("#view");
     v.innerHTML = `
       <div class="a-intro">
-        <b>¿Cómo gestionar tus productos?</b> Escribí los precios en las casillas y tocá <b>“Guardar cambios”</b>. Para editar la cantidad de unidades por bulto, fotos adicionales (carrusel) o descuentos porcentuales, tocá <b>“✏️ Editar producto”</b>.
+        <b>¿Cómo gestionar tus productos?</b> Escribí los precios en las casillas y tocá <b>“Guardar cambios”</b>. En <b>“✏️ Editar producto”</b> configurás unidades por bulto, fotos (con foto aparte para mayorista), descuentos, mínimo de unidades mayoristas y presentaciones personalizadas de g/kg con el precio que quieras.
       </div>
       <div class="a-bar">
         <label class="search">
@@ -510,7 +533,7 @@
       const n = parseNum(i.value);
       if (n != null) cur[i.dataset.size] = n;
     });
-    const same = JSON.stringify(sortObj(cur)) === JSON.stringify(sortObj(p.precio || {}));
+    const same = JSON.stringify(sortObj(cur)) === JSON.stringify(sortObj(expectedPrices(p)));
     if (same) S.dirty.delete(id); else S.dirty.set(id, cur);
     row.classList.toggle("is-dirty", !same);
     updateBar();
@@ -527,6 +550,14 @@
     }
   });
   function sortObj(o) { return Object.keys(o).sort().reduce((r, k) => (r[k] = o[k], r), {}); }
+  function expectedPrices(p) {
+    const { min, may } = sizesOf(p);
+    const out = {};
+    [...min, ...may].forEach(s => {
+      if (p.precio && p.precio[s] != null) out[s] = p.precio[s];
+    });
+    return out;
+  }
 
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-edit]");
@@ -540,19 +571,25 @@
     const isNew = !p;
     const existingImgs = p ? (p.imagenes && p.imagenes.length ? [...p.imagenes] : (p.img ? [p.img] : [])) : [];
 
+    const fCat = p ? p.cat : (S.categories[0]?.id || "aceitunas");
+    const initialSizes = sizesOf(p || { cat: fCat });
     const f = {
       nombre: p ? p.nombre : "",
       desc: p ? p.desc : "",
-      cat: p ? p.cat : (S.categories[0]?.id || "aceitunas"),
+      cat: fCat,
       tipo: p && p.may ? "mix" : "bulto",
       unidadesBulto: p && p.unidadesBulto != null ? p.unidadesBulto : "",
       descuento: p && p.descuento != null ? p.descuento : "",
       activo: p ? p.activo : true,
       imagenes: existingImgs,
+      tamanosMin: initialSizes.min,
+      tamanosMay: initialSizes.may,
+      minMayorista: p && p.minMayorista != null ? p.minMayorista : minMayDefault(fCat),
+      imgMay: p && p.imgMay ? p.imgMay : "",
       precio: Object.assign({}, p ? p.precio : {})
     };
 
-    const draft = () => ({ may: f.tipo === "mix" ? S.config.mayoristaMix : null });
+    const draft = () => ({ cat: f.cat, tamanosMin: f.tamanosMin, tamanosMay: f.tamanosMay, may: f.tipo === "mix" ? S.config.mayoristaMix : null });
 
     const m = openModal(`
       <div class="a-modal__card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -594,11 +631,17 @@
               <span class="a-hint">0 o vacío para precio normal sin etiqueta.</span>
             </div>
             <div class="a-field">
-              <label>Venta mayorista</label>
-              <div class="a-radio">
-                <label><input type="radio" name="tipo" value="bulto"${f.tipo === "bulto" ? " checked" : ""}> Bulto cerrado</label>
-                <label><input type="radio" name="tipo" value="mix"${f.tipo === "mix" ? " checked" : ""}> Mix de volumen</label>
-              </div>
+              <label for="pMinMay">Mínimo de unidades en mayorista</label>
+              <input id="pMinMay" type="number" min="1" step="1" placeholder="Ej: 6" value="${esc(f.minMayorista)}">
+              <span class="a-hint">Aceites y aceitunas: desde 6 unidades por producto. Dejá 1 si no querés mínimo.</span>
+            </div>
+          </div>
+
+          <div class="a-field">
+            <label>Venta mayorista</label>
+            <div class="a-radio">
+              <label><input type="radio" name="tipo" value="bulto"${f.tipo === "bulto" ? " checked" : ""}> Bulto cerrado</label>
+              <label><input type="radio" name="tipo" value="mix"${f.tipo === "mix" ? " checked" : ""}> Mix de volumen</label>
             </div>
           </div>
 
@@ -612,6 +655,17 @@
               <button class="btn btn--sm" type="button" id="pAddPhotos">📷 Agregar foto(s)</button>
               <input type="file" id="pFileInput" accept="image/*" multiple hidden>
               <span class="a-hint">Si cargás 2 o más fotos se habilitará el carrusel con swipe en celulares.</span>
+            </div>
+          </div>
+
+          <!-- Foto exclusiva para el sector mayorista -->
+          <div class="a-field">
+            <label>Foto para el sector mayorista <small class="a-hint">(opcional)</small></label>
+            <div class="a-gallery a-gallery--may" id="pMayGallery"></div>
+            <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <button class="btn btn--sm" type="button" id="pMayPhoto">📷 Elegir foto mayorista</button>
+              <input type="file" id="pMayFile" accept="image/*" hidden>
+              <span class="a-hint">Si no cargás una, el sector mayorista usa la foto principal.</span>
             </div>
           </div>
 
@@ -655,25 +709,96 @@
       });
     };
 
-    // Precios y vista previa de descuento
-    const paintPrices = () => {
-      const sizes = sizesOf(draft());
-      $("#pPrices", m).innerHTML = `
-        <div class="a-group"><span>Minorista</span><div class="a-group__in">${sizes.min.map(s => priceField(s)).join("")}</div></div>
-        <div class="a-group"><span>Mayorista</span><div class="a-group__in">${sizes.may.map(s => priceField(s)).join("")}</div></div>`;
-      updateDiscountPreview();
+    // Foto exclusiva del sector mayorista
+    const paintMayPhoto = () => {
+      const gBox = $("#pMayGallery", m);
+      if (!f.imgMay) {
+        gBox.innerHTML = '<span class="a-hint">Sin foto propia: el mayorista usa la principal.</span>';
+        return;
+      }
+      gBox.innerHTML = `
+        <div class="a-gallery-item">
+          <img src="${esc(mediaUrl(f.imgMay))}" alt="Foto mayorista">
+          <button type="button" class="a-gallery-rm" data-rm-may title="Eliminar foto mayorista">✕</button>
+          <span class="a-gallery-tag">Mayorista</span>
+        </div>`;
+      $("[data-rm-may]", gBox).onclick = () => { f.imgMay = ""; paintMayPhoto(); };
     };
 
+    // Precios, presentaciones personalizadas y vista previa de descuento
     const priceField = (s) => `
-      <label class="a-price">${esc(s)}
+      <label class="a-price">
+        <span class="a-price__name">${esc(s)}</span>
+        <button type="button" class="a-size-rm" data-rm-size="${esc(s)}" title="Quitar presentación">✕</button>
         <span class="a-input">
           <i>$</i>
           <input type="text" inputmode="numeric" data-size="${esc(s)}" value="${f.precio[s] != null ? esc(fmtNum(f.precio[s])) : ""}" placeholder="Sin precio">
         </span>
       </label>`;
 
+    const sizeAdder = (kind) => `
+      <div class="a-size-add">
+        <input type="text" maxlength="28" placeholder="${kind === "min" ? "Ej: 750 g" : "Ej: Bulto 15 kg"}" data-new-size="${kind}">
+        <button type="button" class="btn btn--sm" data-add-size="${kind}">＋ Agregar</button>
+      </div>`;
+
+    const paintPrices = () => {
+      $("#pPrices", m).innerHTML = `
+        <div class="a-group" data-group="min">
+          <span>Minorista</span>
+          <div class="a-group__in">${f.tamanosMin.map(priceField).join("")}</div>
+          ${sizeAdder("min")}
+        </div>
+        <div class="a-group" data-group="may">
+          <span>Mayorista</span>
+          <div class="a-group__in">${f.tamanosMay.map(priceField).join("")}</div>
+          ${sizeAdder("may")}
+        </div>`;
+      wireSizeControls();
+      updateDiscountPreview();
+    };
+
+    const wireSizeControls = () => {
+      $$("[data-rm-size]", $("#pPrices", m)).forEach(btn => {
+        btn.onclick = (e) => {
+          e.preventDefault();
+          const size = btn.dataset.rmSize;
+          readPrices();
+          f.tamanosMin = f.tamanosMin.filter(s => s !== size);
+          f.tamanosMay = f.tamanosMay.filter(s => s !== size);
+          if (!f.tamanosMin.includes(size) && !f.tamanosMay.includes(size)) delete f.precio[size];
+          paintPrices();
+        };
+      });
+      $$("[data-add-size]", $("#pPrices", m)).forEach(btn => {
+        btn.onclick = () => {
+          const kind = btn.dataset.addSize;
+          const input = $(`[data-new-size="${kind}"]`, $("#pPrices", m));
+          const size = (input.value || "").trim();
+          if (!size) { input.focus(); return; }
+          if (f.tamanosMin.includes(size) || f.tamanosMay.includes(size)) {
+            toast("⚠️ Esa presentación ya existe");
+            return;
+          }
+          readPrices();
+          (kind === "min" ? f.tamanosMin : f.tamanosMay).push(size);
+          paintPrices();
+          const newInput = [...$$("#pPrices .a-input input", m)].find(i => i.dataset.size === size);
+          if (newInput) newInput.focus();
+        };
+      });
+      $$("[data-new-size]", $("#pPrices", m)).forEach(inp => {
+        inp.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            $(`[data-add-size="${inp.dataset.newSize}"]`, $("#pPrices", m)).click();
+          }
+        };
+      });
+    };
+
     const readPrices = () => {
-      $$("#pPrices input", m).forEach(i => {
+      $$("#pPrices .a-input input", m).forEach(i => {
         const n = parseNum(i.value);
         if (n == null) delete f.precio[i.dataset.size];
         else f.precio[i.dataset.size] = n;
@@ -695,11 +820,29 @@
     };
 
     paintGallery();
+    paintMayPhoto();
     paintPrices();
 
     $$("[data-close]", m).forEach(b => b.onclick = closeModal);
-    $$("input[name=tipo]", m).forEach(r => r.onchange = () => { readPrices(); f.tipo = r.value; paintPrices(); });
+    $$("input[name=tipo]", m).forEach(r => r.onchange = () => {
+      readPrices();
+      f.tipo = r.value;
+      f.tamanosMay = (r.value === "mix" ? (S.config.mayoristaMix || []) : (S.config.mayoristaBulto || [])).slice();
+      paintPrices();
+    });
     $("#pDiscount", m).oninput = updateDiscountPreview;
+
+    // Al cambiar de categoría, se actualizan las presentaciones por defecto
+    // (aceites y aceitunas no muestran 250 g).
+    $("#pCat", m).onchange = (e) => {
+      readPrices();
+      f.cat = e.target.value;
+      const s = sizesOf({ cat: f.cat, tamanosMin: f.tamanosMin, tamanosMay: f.tamanosMay, may: f.tipo === "mix" ? S.config.mayoristaMix : null });
+      f.tamanosMin = s.min;
+      f.tamanosMay = s.may;
+      if ($("#pMinMay", m) && !$("#pMinMay", m).value) $("#pMinMay", m).value = minMayDefault(f.cat);
+      paintPrices();
+    };
 
     $("#pAddPhotos", m).onclick = () => $("#pFileInput", m).click();
     $("#pFileInput", m).onchange = async (e) => {
@@ -714,6 +857,19 @@
         }
       }
       paintGallery();
+      e.target.value = "";
+    };
+
+    $("#pMayPhoto", m).onclick = () => $("#pMayFile", m).click();
+    $("#pMayFile", m).onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        f.imgMay = await processImage(file);
+        paintMayPhoto();
+      } catch (ex) {
+        showErr(ex.message);
+      }
       e.target.value = "";
     };
 
@@ -760,6 +916,14 @@
 
         const unidadesBulto = $("#pBulto", m).value ? Number($("#pBulto", m).value) : null;
         const descuento = $("#pDiscount", m).value ? Number($("#pDiscount", m).value) : 0;
+        const minMayorista = $("#pMinMay", m).value ? Number($("#pMinMay", m).value) : null;
+
+        // Foto exclusiva del mayorista (se sube si es nueva)
+        let finalMay = f.imgMay || null;
+        if (finalMay && finalMay.startsWith("data:")) {
+          const up = await api("POST", "/api/admin/upload", { dataUrl: finalMay });
+          finalMay = up.url;
+        }
 
         const body = {
           nombre,
@@ -768,9 +932,13 @@
           tipo: f.tipo,
           unidadesBulto,
           descuento,
+          minMayorista,
           activo: $("#pActive", m).checked,
           img: finalImages[0] || null,
           imagenes: finalImages,
+          imgMay: finalMay,
+          tamanosMin: f.tamanosMin,
+          tamanosMay: f.tamanosMay,
           precio: f.precio
         };
 
@@ -1210,11 +1378,14 @@
       const pct = parseFloat($("#adjPct").value) * Number($("#adjDir").value), scope = $("#adjScope").value, rt = Number($("#adjRound").value);
       const out = [];
       if (Number.isFinite(pct) && pct !== 0) {
-        S.products.forEach(p => Object.keys(p.precio || {}).forEach(s => {
-          const isMin = S.config.minorista.includes(s);
-          if ((scope === "min" && !isMin) || (scope === "may" && isMin)) return;
-          out.push({ nombre: p.nombre, size: s, antes: p.precio[s], despues: adjustPrice(p.precio[s], pct, rt) });
-        }));
+        S.products.forEach(p => {
+          const { min, may } = sizesOf(p);
+          Object.keys(p.precio || {}).forEach(s => {
+            const isMin = min.includes(s), isMay = may.includes(s);
+            if ((scope === "min" && !isMin) || (scope === "may" && !isMay)) return;
+            out.push({ nombre: p.nombre, size: s, antes: p.precio[s], despues: adjustPrice(p.precio[s], pct, rt) });
+          });
+        });
       }
       return { pct, scope, rt, out };
     };

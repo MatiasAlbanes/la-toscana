@@ -68,7 +68,43 @@
   const saveCart = () => { try { localStorage.setItem("lt_cart_v2", JSON.stringify(cart)); } catch (e) {} };
 
   const norm = (s) => String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const sizesFor = (p) => state.mode === "min" ? (D.minorista || ["250 g", "500 g", "1 kg"]) : (p.may || D.mayoristaBulto || ["Bulto cerrado 7 kg", "Bulto cerrado 10 kg"]);
+
+  /* Presentaciones configurables desde el panel */
+  const OIL_OLIVE = ["aceites", "aceitunas"];
+  const isOilOlive = (p) => !!p && OIL_OLIVE.includes(p.cat);
+  const is250 = (s) => /^250\s*(g|gr|gramos)\.?$/i.test(String(s).trim());
+
+  const minoristaFor = (p) => {
+    let list = Array.isArray(p.tamanosMin) && p.tamanosMin.length
+      ? p.tamanosMin.slice()
+      : (D.minorista || ["250 g", "500 g", "1 kg"]).slice();
+    // En aceites y aceitunas no se ofrece la presentación de 250 g.
+    if (isOilOlive(p)) list = list.filter(s => !is250(s));
+    return list.length ? list : ["500 g", "1 kg"];
+  };
+
+  const mayoristaFor = (p) => {
+    if (Array.isArray(p.tamanosMay) && p.tamanosMay.length) return p.tamanosMay.slice();
+    return p.may || D.mayoristaBulto || ["Bulto cerrado 7 kg", "Bulto cerrado 10 kg"];
+  };
+
+  const sizesFor = (p) => state.mode === "min" ? minoristaFor(p) : mayoristaFor(p);
+
+  // Mínimo de unidades para comprar en mayorista (aceites y aceitunas: 6).
+  const minMayQty = (p) => {
+    if (state.mode !== "may") return 1;
+    const n = Number(p && p.minMayorista);
+    if (Number.isFinite(n) && n > 1) return Math.floor(n);
+    return isOilOlive(p) ? 6 : 1;
+  };
+
+  // Foto distinta para mayorista cuando el panel la define.
+  const imagesFor = (p) => {
+    const own = p.imagenes && p.imagenes.length ? p.imagenes.slice() : (p.img ? [p.img] : []);
+    const may = state.mode === "may" ? p.imgMay : null;
+    if (may) return [may, ...own.filter(x => x !== may)];
+    return own;
+  };
   const catName = (catId) => {
     const found = CATEGORIES.find(c => c.id === catId);
     return found ? (found.icon ? found.icon + " " : "") + found.nombre : catId;
@@ -153,10 +189,9 @@
   function renderPresNote() {
     const el = $("#presNote");
     if (!el) return;
-    const bultos = (D.mayoristaBulto || []).join(" y ").toLowerCase();
     el.innerHTML = state.mode === "min"
-      ? "<b>Minorista:</b> bolsas de 250 g, 500 g y 1 kg para tu mesa y cocina."
-      : `<b>Mayorista:</b> ${bultos || "bultos cerrados"} con unidades especificadas.`;
+      ? "<b>Minorista:</b> presentaciones por peso para tu mesa y cocina."
+      : "<b>Mayorista:</b> bultos cerrados con precio por unidad. Aceites y aceitunas desde 6 unidades.";
   }
 
   function renderCardCarousel(images, alt) {
@@ -192,7 +227,8 @@
     grid.innerHTML = list.map((p, i) => {
       const key = p.id + "|" + state.mode;
       const sizes = sizesFor(p);
-      const st = ui[key] || (ui[key] = { size: sizes[0], qty: 1 });
+      const minQ = minMayQty(p);
+      const st = ui[key] || (ui[key] = { size: sizes[0], qty: minQ });
       const { orig, final, discount } = getProductPrices(p, st.size);
 
       let priceHtml = "Consultar precio";
@@ -204,7 +240,7 @@
         }
       }
 
-      const images = p.imagenes && p.imagenes.length ? p.imagenes : (p.img ? [p.img] : []);
+      const images = imagesFor(p);
       const mediaHtml = images.length
         ? renderCardCarousel(images, p.nombre)
         : (ICONS[p.icon] || ICONS[p.cat] || ICONS.default)();
@@ -223,6 +259,7 @@
           <div class="sizes" role="group" aria-label="Presentaciones de ${esc(p.nombre)}">
             ${sizes.map(s => `<button type="button" class="size${s.length > 7 ? " size--wide" : ""}" data-size="${esc(s)}" aria-pressed="${s === st.size}">${esc(s)}</button>`).join("")}
           </div>
+          ${minQ > 1 ? `<span class="card__min">Mínimo ${minQ} unidades en mayorista</span>` : ""}
           ${p.unidadesBulto ? `<span class="card__bulto">📦 ${esc(p.unidadesBulto)} unidades por bulto</span>` : ""}
           <div class="price" data-price>${priceHtml}</div>
           <div class="buy">
@@ -324,7 +361,8 @@
     // Clic en cantidad +/-
     const qBtn = e.target.closest("[data-q]");
     if (qBtn) {
-      st.qty = Math.min(99, Math.max(1, st.qty + Number(qBtn.dataset.q)));
+      const minQ = minMayQty(p);
+      st.qty = Math.min(999, Math.max(minQ, st.qty + Number(qBtn.dataset.q)));
       $("output", card).textContent = st.qty;
       return;
     }
@@ -332,17 +370,20 @@
     // Clic en botón Agregar
     if (e.target.closest("[data-add]")) {
       const { final } = getProductPrices(p, st.size);
+      const minQ = minMayQty(p);
+      st.qty = Math.max(minQ, st.qty);
       addToCart({
         id: p.id,
         name: p.nombre,
         size: st.size,
         mode: state.mode,
         qty: st.qty,
-        price: final
+        price: final,
+        min: minQ
       });
-      toast(`✔ ${st.qty} × ${p.nombre} (${st.size}) agregado`);
-      st.qty = 1;
-      $("output", card).textContent = 1;
+      toast(`✔ ${st.qty} × ${p.nombre} (${st.size}) agregado${minQ > 1 ? ` · mínimo ${minQ} u.` : ""}`);
+      st.qty = minQ;
+      $("output", card).textContent = minQ;
     }
   });
 
@@ -352,12 +393,14 @@
   let activeModalProd = null;
   let activeModalSize = null;
   let activeModalQty = 1;
+  let activeModalMin = 1;
 
   function openProductModal(p) {
     activeModalProd = p;
     const sizes = sizesFor(p);
     activeModalSize = sizes[0];
-    activeModalQty = 1;
+    activeModalMin = minMayQty(p);
+    activeModalQty = activeModalMin;
 
     const modal = $("#prodModal");
     if (!modal) return;
@@ -395,12 +438,12 @@
 
     // Fotos / Carrusel modal
     const mediaEl = $("#modalMedia");
-    const images = p.imagenes && p.imagenes.length ? p.imagenes : (p.img ? [p.img] : []);
+    const images = imagesFor(p);
     if (images.length > 1) {
       mediaEl.innerHTML = `
         <div class="card-carousel" data-modal-carousel style="position:relative;width:100%;height:100%">
           <div class="card-carousel__track" id="modalTrack">
-            ${images.map(src => `<div class="card-carousel__slide"><img src="${esc(src)}" alt="${esc(p.nombre)}" style="width:100%;height:100%;object-fit:cover"></div>`).join("")}
+            ${images.map(src => `<div class="card-carousel__slide"><img src="${esc(src)}" alt="${esc(p.nombre)}"></div>`).join("")}
           </div>
           <button class="card-carousel__nav card-carousel__nav--prev" type="button" id="mPrev" aria-label="Anterior" style="opacity:1">‹</button>
           <button class="card-carousel__nav card-carousel__nav--next" type="button" id="mNext" aria-label="Siguiente" style="opacity:1">›</button>
@@ -410,10 +453,13 @@
         </div>`;
       initModalSlider(images.length);
     } else if (images.length === 1) {
-      mediaEl.innerHTML = `<img src="${esc(images[0])}" alt="${esc(p.nombre)}" style="width:100%;height:100%;object-fit:cover">`;
+      mediaEl.classList.add("modal__media--single");
+      mediaEl.innerHTML = `<img class="modal__img-single" src="${esc(images[0])}" alt="${esc(p.nombre)}">`;
     } else {
+      mediaEl.classList.remove("modal__media--single");
       mediaEl.innerHTML = `<div style="padding:40px;background:${BG[p.bg] || BG.cream};width:100%;height:100%;display:grid;place-items:center">${(ICONS[p.icon] || ICONS[p.cat] || ICONS.default)()}</div>`;
     }
+    if (images.length) mediaEl.classList.toggle("modal__media--single", images.length === 1);
 
     // Selector de presentaciones
     const sizesEl = $("#modalSizes");
@@ -435,6 +481,16 @@
     // Cantidad
     const qtyVal = $("#modalQtyVal");
     if (qtyVal) qtyVal.textContent = activeModalQty;
+
+    const minNote = $("#modalMin");
+    if (minNote) {
+      if (activeModalMin > 1) {
+        minNote.textContent = `Mínimo ${activeModalMin} unidades para compra mayorista.`;
+        minNote.hidden = false;
+      } else {
+        minNote.hidden = true;
+      }
+    }
 
     updateModalPrice();
 
@@ -510,13 +566,13 @@
   });
 
   $("#modalQtyDec")?.addEventListener("click", () => {
-    activeModalQty = Math.max(1, activeModalQty - 1);
+    activeModalQty = Math.max(activeModalMin, activeModalQty - 1);
     const el = $("#modalQtyVal");
     if (el) el.textContent = activeModalQty;
   });
 
   $("#modalQtyInc")?.addEventListener("click", () => {
-    activeModalQty = Math.min(99, activeModalQty + 1);
+    activeModalQty = Math.min(999, activeModalQty + 1);
     const el = $("#modalQtyVal");
     if (el) el.textContent = activeModalQty;
   });
@@ -524,15 +580,17 @@
   $("#modalAddToCart")?.addEventListener("click", () => {
     if (!activeModalProd || !activeModalSize) return;
     const { final } = getProductPrices(activeModalProd, activeModalSize);
+    const qty = Math.max(activeModalMin, activeModalQty);
     addToCart({
       id: activeModalProd.id,
       name: activeModalProd.nombre,
       size: activeModalSize,
       mode: state.mode,
-      qty: activeModalQty,
-      price: final
+      qty,
+      price: final,
+      min: activeModalMin
     });
-    toast(`✔ ${activeModalQty} × ${activeModalProd.nombre} (${activeModalSize}) agregado`);
+    toast(`✔ ${qty} × ${activeModalProd.nombre} (${activeModalSize}) agregado${activeModalMin > 1 ? ` · mínimo ${activeModalMin} u.` : ""}`);
     closeProductModal();
   });
 
@@ -613,7 +671,7 @@
       <li class="cart-item">
         <div class="cart-item__main">
           <b>${esc(it.name)}</b>
-          <small>${esc(it.size)} · ${it.mode === "min" ? "Minorista" : "Mayorista"}</small>
+          <small>${esc(it.size)} · ${it.mode === "min" ? "Minorista" : "Mayorista"}${it.mode === "may" && Number(it.min) > 1 ? ` · mínimo ${it.min} u.` : ""}</small>
           ${it.price != null ? `<span class="cart-item__price">${fmt(it.price * it.qty)} <small>(${fmt(it.price)} c/u)</small></span>` : ""}
         </div>
         <div class="cart-item__ctrl">
@@ -652,8 +710,11 @@
     const qb = e.target.closest("[data-ci-q]");
     if (qb) {
       const idx = Number(qb.dataset.idx);
-      cart[idx].qty += Number(qb.dataset.ciQ);
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      const it = cart[idx];
+      if (!it) return;
+      const step = Number(qb.dataset.ciQ);
+      const min = it.mode === "may" && Number(it.min) > 1 ? Number(it.min) : 1;
+      it.qty = Math.max(min, it.qty + step);
       saveCart();
       renderCart();
       return;

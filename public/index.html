@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La Toscana SL · Frutos secos en San Martín, Mendoza</title>
-  <meta name="description" content="Catálogo de frutos secos La Toscana SL. Minorista de 250 g, 500 g y 1 kg. Mayorista desde 3 kg. Envío gratis a Zona Este, Mendoza.">
+  <meta name="description" content="Catálogo de frutos secos La Toscana SL. Minorista de 250 g, 500 g y 1 kg (aceites y aceitunas desde 500 g). Mayorista con mínimo de 6 unidades en aceites y aceitunas. Envío gratis a Zona Este, Mendoza.">
   <meta name="theme-color" content="#FBF7F0">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preload" href="assets/fonts/Fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -48,7 +48,7 @@
         <div class="hero__copy">
           <p class="kicker">San Martín · Mendoza</p>
           <h1>Frutos secos seleccionados para tu mesa <em>y tu negocio</em></h1>
-          <p class="hero__lead">Bolsas de 250 g, 500 g y 1 kg para tu casa, y ventas por mayor desde 3 kg. Armá tu pedido en la web y lo confirmamos por WhatsApp.</p>
+          <p class="hero__lead">Bolsas de 250 g, 500 g y 1 kg para tu casa (aceites y aceitunas desde 500 g), y ventas por mayor con mínimo de 6 unidades en aceites y aceitunas. Armá tu pedido en la web y lo confirmamos por WhatsApp.</p>
           <div class="hero__cta">
             <a class="btn btn--primary btn--lg" href="#catalogo">Ver catálogo</a>
             <a class="btn btn--outline btn--lg" data-wa="Hola La Toscana! Quiero hacer una consulta." href="#contacto">Consultar por WhatsApp</a>
@@ -108,10 +108,10 @@
         <div class="toolbar" id="toolbar">
           <div class="mode" role="tablist" aria-label="Tipo de compra">
             <button role="tab" class="mode__btn is-on" data-mode="min" aria-selected="true" type="button">
-              <b>Minorista</b><small>250 g · 500 g · 1 kg</small>
+              <b>Minorista</b><small>250 g a 1 kg</small>
             </button>
             <button role="tab" class="mode__btn" data-mode="may" aria-selected="false" type="button">
-              <b>Mayorista</b><small>desde 3 kg</small>
+              <b>Mayorista</b><small>bultos y mínimo 6 u.</small>
             </button>
           </div>
 
@@ -349,6 +349,7 @@
           <div class="modal__section">
             <span class="modal__label">Presentación:</span>
             <div class="sizes" id="modalSizes" role="group" aria-label="Presentaciones"></div>
+            <span class="modal__min" id="modalMin" hidden></span>
           </div>
 
           <!-- Precio anterior tachado y precio actual (Requisito 7) -->

@@ -84,8 +84,12 @@ function init(env) {
         unidadesBulto: p.unidadesBulto != null ? p.unidadesBulto : null,
         descuento: p.descuento != null ? Number(p.descuento) : 0,
         may: p.may || null,
+        tamanosMin: Array.isArray(p.tamanosMin) ? p.tamanosMin : [],
+        tamanosMay: Array.isArray(p.tamanosMay) ? p.tamanosMay : [],
+        minMayorista: p.minMayorista != null ? Number(p.minMayorista) : null,
+        imgMay: p.imgMay || null,
         precio: p.precio || {},
-        activo: true,
+        activo: p.activo !== false,
         orden: i
       }));
       const seedCats = BASE.categorias || [
@@ -195,11 +199,24 @@ async function loadProducts(env) {
     ...item,
     imagenes: Array.isArray(item.imagenes) ? item.imagenes : (item.img ? [item.img] : []),
     unidadesBulto: item.unidadesBulto != null ? item.unidadesBulto : null,
-    descuento: item.descuento != null ? Number(item.descuento) : 0
+    descuento: item.descuento != null ? Number(item.descuento) : 0,
+    tamanosMin: Array.isArray(item.tamanosMin) ? item.tamanosMin : [],
+    tamanosMay: Array.isArray(item.tamanosMay) ? item.tamanosMay : [],
+    minMayorista: item.minMayorista != null ? Number(item.minMayorista) : null,
+    imgMay: item.imgMay || null
   }));
 }
 const saveProducts = (env, p) => kvSet(env, "products", p);
-const sizesOf = (p) => [...CONFIG.minorista, ...(p.may || CONFIG.mayoristaBulto)];
+
+const OIL_OLIVE = ["aceites", "aceitunas"];
+const is250 = (s) => /^250\s*(g|gr|gramos)\.?$/i.test(String(s).trim());
+const defaultMinorista = (cat) => {
+  const base = [...CONFIG.minorista];
+  return OIL_OLIVE.includes(cat) ? base.filter((s) => !is250(s)) : base;
+};
+const minSizesOf = (p) => (Array.isArray(p.tamanosMin) && p.tamanosMin.length ? p.tamanosMin : defaultMinorista(p.cat));
+const maySizesOf = (p) => (Array.isArray(p.tamanosMay) && p.tamanosMay.length ? p.tamanosMay : (p.may || CONFIG.mayoristaBulto));
+const sizesOf = (p) => [...minSizesOf(p), ...maySizesOf(p)];
 
 const publicProduct = (p) => ({
   id: p.id,
@@ -213,6 +230,10 @@ const publicProduct = (p) => ({
   unidadesBulto: p.unidadesBulto != null ? p.unidadesBulto : null,
   descuento: p.descuento != null ? Number(p.descuento) : 0,
   may: p.may,
+  tamanosMin: minSizesOf(p),
+  tamanosMay: maySizesOf(p),
+  minMayorista: p.minMayorista != null ? Number(p.minMayorista) : null,
+  imgMay: p.imgMay || null,
   precio: p.precio
 });
 const byOrder = (a, b) => (a.orden ?? 0) - (b.orden ?? 0);
@@ -230,6 +251,15 @@ function cleanPrices(map, validSizes) {
     const n = Number(v);
     if (!Number.isFinite(n) || n < 0 || n > 99999999) throw httpError(400, `El precio de “${s}” no es válido.`);
     out[s] = Math.round(n * 100) / 100;
+  }
+  return out;
+}
+function cleanSizeList(v) {
+  if (!Array.isArray(v)) return [];
+  const out = [];
+  for (const s of v) {
+    const t = cleanText(s, 28);
+    if (t && !out.includes(t)) out.push(t);
   }
   return out;
 }
@@ -252,7 +282,7 @@ async function cleanImgArray(env, arr) {
 }
 async function removeImageIfUnused(env, url, products, combos) {
   if (!url || !url.startsWith("/uploads/") || !IMG_RE.test(url.slice(9))) return;
-  const inProds = (products || []).some((p) => p.img === url || (p.imagenes && p.imagenes.includes(url)));
+  const inProds = (products || []).some((p) => p.img === url || p.imgMay === url || (p.imagenes && p.imagenes.includes(url)));
   const inCombos = (combos || []).some((c) => c.img === url || (c.imagenes && c.imagenes.includes(url)));
   if (inProds || inCombos) return;
   try { await env.IMAGES.delete(url.slice(9)); } catch (e) {}
@@ -539,9 +569,13 @@ async function handleApi(req, env, url) {
     while (list.some((x) => x.id === id)) id = slug(nombre).slice(0, 24) + "-" + randHex(2);
     const may = b.tipo === "mix" ? CONFIG.mayoristaMix : null;
     const img = await validImg(env, b.img);
+    const imgMay = await validImg(env, b.imgMay);
     const imagenes = await cleanImgArray(env, b.imagenes || (img ? [img] : []));
     const unidadesBulto = b.unidadesBulto != null && b.unidadesBulto !== "" ? Number(b.unidadesBulto) : null;
     const descuento = b.descuento != null && b.descuento !== "" ? Math.min(99, Math.max(0, Number(b.descuento))) : 0;
+    const minMayorista = b.minMayorista != null && b.minMayorista !== "" ? Math.min(999, Math.max(1, Math.floor(Number(b.minMayorista)) || 1)) : null;
+    const tamanosMin = cleanSizeList(b.tamanosMin);
+    const tamanosMay = cleanSizeList(b.tamanosMay);
 
     const prod = {
       id,
@@ -552,8 +586,12 @@ async function handleApi(req, env, url) {
       bg: ["cream", "lime"][list.length % 2],
       img: img || imagenes[0] || null,
       imagenes,
+      imgMay,
       unidadesBulto,
       descuento,
+      minMayorista,
+      tamanosMin,
+      tamanosMay,
       may,
       precio: {},
       activo: b.activo !== false,
@@ -576,6 +614,7 @@ async function handleApi(req, env, url) {
     if (m === "PUT") {
       const b = await readBody(req, 64 * 1024);
       const oldImg = prod.img;
+      const oldMay = prod.imgMay;
       const oldImages = prod.imagenes || [];
 
       if (b.nombre !== undefined) {
@@ -598,6 +637,12 @@ async function handleApi(req, env, url) {
         prod.descuento = b.descuento != null && b.descuento !== "" ? Math.min(99, Math.max(0, Number(b.descuento))) : 0;
       }
       if (b.img !== undefined) prod.img = await validImg(env, b.img);
+      if (b.imgMay !== undefined) prod.imgMay = await validImg(env, b.imgMay);
+      if (b.tamanosMin !== undefined) prod.tamanosMin = cleanSizeList(b.tamanosMin);
+      if (b.tamanosMay !== undefined) prod.tamanosMay = cleanSizeList(b.tamanosMay);
+      if (b.minMayorista !== undefined) {
+        prod.minMayorista = b.minMayorista != null && b.minMayorista !== "" ? Math.min(999, Math.max(1, Math.floor(Number(b.minMayorista)) || 1)) : null;
+      }
       if (b.imagenes !== undefined) {
         prod.imagenes = await cleanImgArray(env, b.imagenes);
         if (prod.imagenes.length && (!prod.img || !prod.imagenes.includes(prod.img))) {
@@ -612,6 +657,7 @@ async function handleApi(req, env, url) {
       // Limpieza de fotos viejas ya no referenciadas
       const combos = await loadCombos(env);
       if (oldImg && oldImg !== prod.img) await removeImageIfUnused(env, oldImg, list, combos);
+      if (oldMay && oldMay !== prod.imgMay) await removeImageIfUnused(env, oldMay, list, combos);
       for (const u of oldImages) {
         if (!prod.imagenes.includes(u) && u !== prod.img) {
           await removeImageIfUnused(env, u, list, combos);
@@ -627,6 +673,7 @@ async function handleApi(req, env, url) {
       await saveProducts(env, list);
       const combos = await loadCombos(env);
       if (gone.img) await removeImageIfUnused(env, gone.img, list, combos);
+      if (gone.imgMay) await removeImageIfUnused(env, gone.imgMay, list, combos);
       if (gone.imagenes) for (const u of gone.imagenes) await removeImageIfUnused(env, u, list, combos);
       await log(env, user.usuario, "producto-eliminado", gone.nombre);
       return json(200, { ok: true });
@@ -660,9 +707,10 @@ async function handleApi(req, env, url) {
     const list = await loadProducts(env);
     let changed = 0;
     for (const prod of list) {
+      const min = minSizesOf(prod), may = maySizesOf(prod);
       for (const s of Object.keys(prod.precio)) {
-        const isMin = CONFIG.minorista.includes(s);
-        if ((scope === "min" && !isMin) || (scope === "may" && isMin)) continue;
+        const isMin = min.includes(s), isMay = may.includes(s);
+        if ((scope === "min" && !isMin) || (scope === "may" && !isMay)) continue;
         prod.precio[s] = adjustPrice(prod.precio[s], pct, roundTo);
         changed++;
       }

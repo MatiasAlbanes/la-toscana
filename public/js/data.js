@@ -96,8 +96,8 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Aceitunas verdes de primera selección, tiernas y sin carozo, en salmuera equilibrada.",
       cat: "aceitunas", icon: "aceituna", bg: "lime",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 24, descuento: 25, may: null,
-      precio: { "250 g": 3000, "500 g": 5800, "1 kg": 10500 }
+      unidadesBulto: 24, descuento: 25, may: null, minMayorista: 6,
+      precio: { "500 g": 5800, "1 kg": 10500 }
     },
     {
       id: "aceitunas-negras-naturales",
@@ -105,8 +105,8 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Aceitunas negras maduradas al árbol, de sabor profundo y textura carnosa tradicional.",
       cat: "aceitunas", icon: "aceituna", bg: "cream",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 12, descuento: 0, may: null,
-      precio: { "250 g": 3400, "500 g": 6400, "1 kg": 11800, "Bulto cerrado 7 kg": 72000, "Bulto cerrado 10 kg": 99000 }
+      unidadesBulto: 12, descuento: 0, may: null, minMayorista: 6,
+      precio: { "500 g": 6400, "1 kg": 11800, "Bulto cerrado 7 kg": 72000, "Bulto cerrado 10 kg": 99000 }
     },
     {
       id: "aceitunas-verdes-rellenas",
@@ -114,8 +114,8 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Rellenas con pasta de pimientos rojos seleccionados, ideales para picadas y cócteles.",
       cat: "aceitunas", icon: "aceituna", bg: "lime",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 12, descuento: 15, may: null,
-      precio: { "250 g": 3800, "500 g": 7200, "1 kg": 13200, "Bulto cerrado 7 kg": 82000, "Bulto cerrado 10 kg": 112000 }
+      unidadesBulto: 12, descuento: 15, may: null, minMayorista: 6,
+      precio: { "500 g": 7200, "1 kg": 13200, "Bulto cerrado 7 kg": 82000, "Bulto cerrado 10 kg": 112000 }
     },
     {
       id: "aceite-oliva-extra-virgen",
@@ -123,8 +123,8 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Primera extracción en frío de olivas mendocinas. Acidez menor a 0.5%, frutado y equilibrado.",
       cat: "aceites", icon: "aceite", bg: "cream",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 6, descuento: 20, may: null,
-      precio: { "250 g": 4500, "500 g": 8200, "1 kg": 15500, "Bulto cerrado 7 kg": 95000, "Bulto cerrado 10 kg": 132000 }
+      unidadesBulto: 6, descuento: 20, may: null, minMayorista: 6,
+      precio: { "500 g": 8200, "1 kg": 15500, "Bulto cerrado 7 kg": 95000, "Bulto cerrado 10 kg": 132000 }
     },
     {
       id: "aceite-oliva-varietal-arauco",
@@ -132,8 +132,8 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Elaborado con varietal Arauco autóctono. Notas herbáceas, picante y amargo característico de alta gama.",
       cat: "aceites", icon: "aceite", bg: "lime",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 6, descuento: 0, may: null,
-      precio: { "250 g": 5200, "500 g": 9600, "1 kg": 17900, "Bulto cerrado 7 kg": 110000, "Bulto cerrado 10 kg": 150000 }
+      unidadesBulto: 6, descuento: 0, may: null, minMayorista: 6,
+      precio: { "500 g": 9600, "1 kg": 17900, "Bulto cerrado 7 kg": 110000, "Bulto cerrado 10 kg": 150000 }
     },
     {
       id: "miel-pura-multiflores",
@@ -158,7 +158,7 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
   /* Preguntas frecuentes */
   faq: [
     { q: "¿Qué presentaciones tienen?",
-      a: "Minorista: bolsas de 250 g, 500 g y 1 kg. Mayorista: bultos cerrados según cada producto." },
+      a: "Minorista: 250 g, 500 g y 1 kg (en aceites y aceitunas, desde 500 g). Mayorista: bultos cerrados según cada producto, con mínimo de 6 unidades en aceites y aceitunas." },
     { q: "¿Cómo hago mi pedido?",
       a: "Elegí tus productos y presentaciones, tocá “Agregar” y abrí “Mi pedido”. Al enviarlo se abre WhatsApp con tu pedido listo y lo terminamos de coordinar por ahí." },
     { q: "¿Cuáles son las condiciones de envío?",
