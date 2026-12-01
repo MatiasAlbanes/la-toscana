@@ -82,7 +82,9 @@ function init(env) {
         img: p.img || null,
         imagenes: p.imagenes || (p.img ? [p.img] : []),
         unidadesBulto: p.unidadesBulto != null ? p.unidadesBulto : null,
-        descuento: p.descuento != null ? Number(p.descuento) : 0,
+        descuentoMin: p.descuentoMin != null ? Number(p.descuentoMin) : (p.descuento != null ? Number(p.descuento) : 0),
+        descuentoMay: p.descuentoMay != null ? Number(p.descuentoMay) : 0,
+        descuento: 0,
         may: p.may || null,
         tamanosMin: Array.isArray(p.tamanosMin) ? p.tamanosMin : [],
         tamanosMay: Array.isArray(p.tamanosMay) ? p.tamanosMay : [],
@@ -193,18 +195,29 @@ async function loadCombos(env) {
 const saveCombos = (env, c) => kvSet(env, "combos", c);
 
 /* ---------- Productos ---------- */
+const clampDisc = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.min(99, Math.round(n * 100) / 100) : 0;
+};
 async function loadProducts(env) {
   const p = await kvGet(env, "products", []);
-  return p.map((item) => ({
-    ...item,
-    imagenes: Array.isArray(item.imagenes) ? item.imagenes : (item.img ? [item.img] : []),
-    unidadesBulto: item.unidadesBulto != null ? item.unidadesBulto : null,
-    descuento: item.descuento != null ? Number(item.descuento) : 0,
-    tamanosMin: Array.isArray(item.tamanosMin) ? item.tamanosMin : [],
-    tamanosMay: Array.isArray(item.tamanosMay) ? item.tamanosMay : [],
-    minMayorista: item.minMayorista != null ? Number(item.minMayorista) : null,
-    imgMay: item.imgMay || null
-  }));
+  return p.map((item) => {
+    const hasSep = item.descuentoMin !== undefined || item.descuentoMay !== undefined;
+    const descuentoMin = hasSep ? clampDisc(item.descuentoMin) : clampDisc(item.descuento);
+    const descuentoMay = hasSep ? clampDisc(item.descuentoMay) : clampDisc(item.descuento);
+    return {
+      ...item,
+      imagenes: Array.isArray(item.imagenes) ? item.imagenes : (item.img ? [item.img] : []),
+      unidadesBulto: item.unidadesBulto != null ? item.unidadesBulto : null,
+      descuentoMin,
+      descuentoMay,
+      descuento: hasSep ? 0 : clampDisc(item.descuento),
+      tamanosMin: Array.isArray(item.tamanosMin) ? item.tamanosMin : [],
+      tamanosMay: Array.isArray(item.tamanosMay) ? item.tamanosMay : [],
+      minMayorista: item.minMayorista != null ? Number(item.minMayorista) : null,
+      imgMay: item.imgMay || null
+    };
+  });
 }
 const saveProducts = (env, p) => kvSet(env, "products", p);
 
@@ -218,24 +231,28 @@ const minSizesOf = (p) => (Array.isArray(p.tamanosMin) && p.tamanosMin.length ? 
 const maySizesOf = (p) => (Array.isArray(p.tamanosMay) && p.tamanosMay.length ? p.tamanosMay : (p.may || CONFIG.mayoristaBulto));
 const sizesOf = (p) => [...minSizesOf(p), ...maySizesOf(p)];
 
-const publicProduct = (p) => ({
-  id: p.id,
-  nombre: p.nombre,
-  desc: p.desc,
-  cat: p.cat,
-  icon: p.icon,
-  bg: p.bg,
-  img: p.img || (p.imagenes && p.imagenes[0]) || null,
-  imagenes: p.imagenes && p.imagenes.length ? p.imagenes : (p.img ? [p.img] : []),
-  unidadesBulto: p.unidadesBulto != null ? p.unidadesBulto : null,
-  descuento: p.descuento != null ? Number(p.descuento) : 0,
-  may: p.may,
-  tamanosMin: minSizesOf(p),
-  tamanosMay: maySizesOf(p),
-  minMayorista: p.minMayorista != null ? Number(p.minMayorista) : null,
-  imgMay: p.imgMay || null,
-  precio: p.precio
-});
+const publicProduct = (p) => {
+  const hasSep = p.descuentoMin !== undefined || p.descuentoMay !== undefined;
+  return {
+    id: p.id,
+    nombre: p.nombre,
+    desc: p.desc,
+    cat: p.cat,
+    icon: p.icon,
+    bg: p.bg,
+    img: p.img || (p.imagenes && p.imagenes[0]) || null,
+    imagenes: p.imagenes && p.imagenes.length ? p.imagenes : (p.img ? [p.img] : []),
+    unidadesBulto: p.unidadesBulto != null ? p.unidadesBulto : null,
+    descuentoMin: hasSep ? clampDisc(p.descuentoMin) : clampDisc(p.descuento),
+    descuentoMay: hasSep ? clampDisc(p.descuentoMay) : clampDisc(p.descuento),
+    may: p.may,
+    tamanosMin: minSizesOf(p),
+    tamanosMay: maySizesOf(p),
+    minMayorista: p.minMayorista != null ? Number(p.minMayorista) : null,
+    imgMay: p.imgMay || null,
+    precio: p.precio
+  };
+};
 const byOrder = (a, b) => (a.orden ?? 0) - (b.orden ?? 0);
 
 function slug(s) {
@@ -572,7 +589,9 @@ async function handleApi(req, env, url) {
     const imgMay = await validImg(env, b.imgMay);
     const imagenes = await cleanImgArray(env, b.imagenes || (img ? [img] : []));
     const unidadesBulto = b.unidadesBulto != null && b.unidadesBulto !== "" ? Number(b.unidadesBulto) : null;
-    const descuento = b.descuento != null && b.descuento !== "" ? Math.min(99, Math.max(0, Number(b.descuento))) : 0;
+    const hasSep = b.descuentoMin !== undefined || b.descuentoMay !== undefined;
+    const descuentoMin = hasSep ? clampDisc(b.descuentoMin) : clampDisc(b.descuento);
+    const descuentoMay = hasSep ? clampDisc(b.descuentoMay) : clampDisc(b.descuento);
     const minMayorista = b.minMayorista != null && b.minMayorista !== "" ? Math.min(999, Math.max(1, Math.floor(Number(b.minMayorista)) || 1)) : null;
     const tamanosMin = cleanSizeList(b.tamanosMin);
     const tamanosMay = cleanSizeList(b.tamanosMay);
@@ -588,7 +607,9 @@ async function handleApi(req, env, url) {
       imagenes,
       imgMay,
       unidadesBulto,
-      descuento,
+      descuentoMin,
+      descuentoMay,
+      descuento: 0,
       minMayorista,
       tamanosMin,
       tamanosMay,
@@ -633,8 +654,15 @@ async function handleApi(req, env, url) {
       if (b.unidadesBulto !== undefined) {
         prod.unidadesBulto = b.unidadesBulto != null && b.unidadesBulto !== "" ? Number(b.unidadesBulto) : null;
       }
-      if (b.descuento !== undefined) {
-        prod.descuento = b.descuento != null && b.descuento !== "" ? Math.min(99, Math.max(0, Number(b.descuento))) : 0;
+      if (b.descuentoMin !== undefined || b.descuentoMay !== undefined) {
+        if (b.descuentoMin !== undefined) prod.descuentoMin = clampDisc(b.descuentoMin);
+        if (b.descuentoMay !== undefined) prod.descuentoMay = clampDisc(b.descuentoMay);
+        prod.descuento = 0;
+      } else if (b.descuento !== undefined) {
+        const d = clampDisc(b.descuento);
+        prod.descuentoMin = d;
+        prod.descuentoMay = d;
+        prod.descuento = 0;
       }
       if (b.img !== undefined) prod.img = await validImg(env, b.img);
       if (b.imgMay !== undefined) prod.imgMay = await validImg(env, b.imgMay);

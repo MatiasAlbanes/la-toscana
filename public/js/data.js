@@ -86,7 +86,7 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
      PRODUCTOS
      cat: id de categoría (aceitunas | aceites | mieles)
      unidadesBulto: configurable desde el panel
-     descuento: porcentaje editable (ej: 20 -> -20% OFF)
+     descuentoMin / descuentoMay: % editable por sector (ej: 20 -> -20% OFF)
      imagenes: arreglo de fotos para el carrusel
      --------------------------------------------------------- */
   productos: [
@@ -96,7 +96,7 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Aceitunas verdes de primera selección, tiernas y sin carozo, en salmuera equilibrada.",
       cat: "aceitunas", icon: "aceituna", bg: "lime",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 24, descuento: 25, may: null, minMayorista: 6,
+      unidadesBulto: 24, descuentoMin: 25, descuentoMay: 0, may: null, minMayorista: 6,
       precio: { "500 g": 5800, "1 kg": 10500 }
     },
     {
@@ -105,7 +105,7 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Aceitunas negras maduradas al árbol, de sabor profundo y textura carnosa tradicional.",
       cat: "aceitunas", icon: "aceituna", bg: "cream",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 12, descuento: 0, may: null, minMayorista: 6,
+      unidadesBulto: 12, descuentoMin: 0, descuentoMay: 0, may: null, minMayorista: 6,
       precio: { "500 g": 6400, "1 kg": 11800, "Bulto cerrado 7 kg": 72000, "Bulto cerrado 10 kg": 99000 }
     },
     {
@@ -114,7 +114,7 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Rellenas con pasta de pimientos rojos seleccionados, ideales para picadas y cócteles.",
       cat: "aceitunas", icon: "aceituna", bg: "lime",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 12, descuento: 15, may: null, minMayorista: 6,
+      unidadesBulto: 12, descuentoMin: 15, descuentoMay: 0, may: null, minMayorista: 6,
       precio: { "500 g": 7200, "1 kg": 13200, "Bulto cerrado 7 kg": 82000, "Bulto cerrado 10 kg": 112000 }
     },
     {
@@ -123,7 +123,7 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Primera extracción en frío de olivas mendocinas. Acidez menor a 0.5%, frutado y equilibrado.",
       cat: "aceites", icon: "aceite", bg: "cream",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 6, descuento: 20, may: null, minMayorista: 6,
+      unidadesBulto: 6, descuentoMin: 20, descuentoMay: 0, may: null, minMayorista: 6,
       precio: { "500 g": 8200, "1 kg": 15500, "Bulto cerrado 7 kg": 95000, "Bulto cerrado 10 kg": 132000 }
     },
     {
@@ -132,7 +132,7 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Elaborado con varietal Arauco autóctono. Notas herbáceas, picante y amargo característico de alta gama.",
       cat: "aceites", icon: "aceite", bg: "lime",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 6, descuento: 0, may: null, minMayorista: 6,
+      unidadesBulto: 6, descuentoMin: 0, descuentoMay: 0, may: null, minMayorista: 6,
       precio: { "500 g": 9600, "1 kg": 17900, "Bulto cerrado 7 kg": 110000, "Bulto cerrado 10 kg": 150000 }
     },
     {
@@ -141,7 +141,7 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Miel 100% pura y cruda de floración de praderas y alfalfa. Textura suave, dorada y aromática.",
       cat: "mieles", icon: "miel", bg: "cream",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 12, descuento: 15, may: null,
+      unidadesBulto: 12, descuentoMin: 15, descuentoMay: 0, may: null,
       precio: { "250 g": 2900, "500 g": 5300, "1 kg": 9800, "Bulto cerrado 7 kg": 61000, "Bulto cerrado 10 kg": 84000 }
     },
     {
@@ -150,7 +150,7 @@ globalThis.LT = {   // (globalThis = window en el navegador; también lo lee el 
       desc: "Cosechada de flora nativa de monte. Color ámbar oscuro, notas balsámicas e intensas propiedades.",
       cat: "mieles", icon: "miel", bg: "lime",
       img: "assets/hero-productos.webp", imagenes: ["assets/hero-productos.webp"],
-      unidadesBulto: 12, descuento: 0, may: null,
+      unidadesBulto: 12, descuentoMin: 0, descuentoMay: 0, may: null,
       precio: { "250 g": 3300, "500 g": 5900, "1 kg": 10900, "Bulto cerrado 7 kg": 67000, "Bulto cerrado 10 kg": 92000 }
     }
   ],

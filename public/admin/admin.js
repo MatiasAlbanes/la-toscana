@@ -124,6 +124,13 @@
     if (Number.isFinite(n) && n > 1) return Math.floor(n);
     return isOilOlive(p && p.cat) ? 6 : 1;
   };
+  const discountOf = (p, mode) => {
+    if (!p) return 0;
+    const hasSep = p.descuentoMin !== undefined || p.descuentoMay !== undefined;
+    const raw = hasSep ? (mode === "may" ? p.descuentoMay : p.descuentoMin) : p.descuento;
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? Math.min(99, Math.round(n * 100) / 100) : 0;
+  };
 
   const pwGen = () => {
     const al = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -468,6 +475,8 @@
     const vals = S.dirty.get(p.id) || p.precio || {};
     const imgUrl = (p.imagenes && p.imagenes[0]) || p.img;
     const thumb = imgUrl ? `<img src="${esc(mediaUrl(imgUrl))}" alt="">` : "🫒";
+    const dMin = discountOf(p, "min");
+    const dMay = discountOf(p, "may");
 
     return `
       <article class="a-row${S.dirty.has(p.id) ? " is-dirty" : ""}${p.activo ? "" : " is-off"}" data-id="${esc(p.id)}">
@@ -479,7 +488,8 @@
             ${p.unidadesBulto ? `<span class="a-chip" style="background:var(--cream);border-color:var(--brown)">📦 ${esc(p.unidadesBulto)} un./bulto</span>` : ""}
             ${minMayOf(p) > 1 ? `<span class="a-chip" style="background:#FFF1D8;border-color:#E8C98A;color:#8A4A12">Mayorista desde ${minMayOf(p)} u.</span>` : ""}
             ${p.imgMay ? '<span class="a-chip">📷 Foto mayorista</span>' : ""}
-            ${p.descuento > 0 ? `<span class="a-chip" style="background:#FFE3DA;color:#8A2410;border-color:#D6452A">-${p.descuento}% OFF</span>` : ""}
+            ${dMin > 0 ? `<span class="a-chip" style="background:#FFE3DA;color:#8A2410;border-color:#D6452A">Minorista -${dMin}% OFF</span>` : ""}
+            ${dMay > 0 ? `<span class="a-chip" style="background:#FFE3DA;color:#8A2410;border-color:#D6452A">Mayorista -${dMay}% OFF</span>` : ""}
             ${p.activo ? "" : '<span class="a-chip a-chip--off">Oculto</span>'}
           </div>
           <div class="a-prices">
@@ -495,7 +505,7 @@
     const v = $("#view");
     v.innerHTML = `
       <div class="a-intro">
-        <b>¿Cómo gestionar tus productos?</b> Escribí los precios en las casillas y tocá <b>“Guardar cambios”</b>. En <b>“✏️ Editar producto”</b> configurás unidades por bulto, fotos (con foto aparte para mayorista), descuentos, mínimo de unidades mayoristas y presentaciones personalizadas de g/kg con el precio que quieras.
+        <b>¿Cómo gestionar tus productos?</b> Escribí los precios en las casillas y tocá <b>“Guardar cambios”</b>. En <b>“✏️ Editar producto”</b> configurás unidades por bulto, fotos (con foto aparte para mayorista), descuentos por separado para minorista y mayorista, mínimo de unidades mayoristas y presentaciones personalizadas de g/kg con el precio que quieras.
       </div>
       <div class="a-bar">
         <label class="search">
@@ -572,13 +582,16 @@
     const existingImgs = p ? (p.imagenes && p.imagenes.length ? [...p.imagenes] : (p.img ? [p.img] : [])) : [];
 
     const fCat = p ? p.cat : (S.categories[0]?.id || "aceitunas");    const initialSizes = sizesOf(p || { cat: fCat });
+    const dMinInit = p ? discountOf(p, "min") : "";
+    const dMayInit = p ? discountOf(p, "may") : "";
     const f = {
       nombre: p ? p.nombre : "",
       desc: p ? p.desc : "",
       cat: fCat,
       tipo: p && p.may ? "mix" : "bulto",
       unidadesBulto: p && p.unidadesBulto != null ? p.unidadesBulto : "",
-      descuento: p && p.descuento != null ? p.descuento : "",
+      descuentoMin: dMinInit || "",
+      descuentoMay: dMayInit || "",
       activo: p ? p.activo : true,
       imagenes: existingImgs,
       tamanosMin: initialSizes.min,
@@ -623,22 +636,29 @@
 
           <div class="a-two">
             <div class="a-field">
-              <label for="pDiscount">Descuento de oferta (%) <small class="a-hint"></small></label>
-              <input id="pDiscount" type="number" min="0" max="99" step="1" placeholder="Ej: 20 (para 20% OFF)" value="${esc(f.descuento)}">
-              <span class="a-hint">0 o vacío para precio normal sin etiqueta.</span>
+              <label for="pDiscountMin">Descuento Minorista (%)</label>
+              <input id="pDiscountMin" type="number" min="0" max="99" step="1" placeholder="Ej: 15 (solo minorista)" value="${esc(f.descuentoMin)}">
+              <span class="a-hint">Se aplica únicamente en el sector Minorista. 0 o vacío = sin oferta.</span>
             </div>
+            <div class="a-field">
+              <label for="pDiscountMay">Descuento Mayorista (%)</label>
+              <input id="pDiscountMay" type="number" min="0" max="99" step="1" placeholder="Ej: 10 (solo mayorista)" value="${esc(f.descuentoMay)}">
+              <span class="a-hint">Se aplica únicamente en el sector Mayorista. 0 o vacío = sin oferta.</span>
+            </div>
+          </div>
+
+          <div class="a-two">
             <div class="a-field">
               <label for="pMinMay">Mínimo de unidades en mayorista</label>
               <input id="pMinMay" type="number" min="1" step="1" placeholder="Ej: 6" value="${esc(f.minMayorista)}">
               <span class="a-hint">Aceites y aceitunas: desde 6 unidades por producto. Dejá 1 si no querés mínimo.</span>
             </div>
-          </div>
-
-          <div class="a-field">
-            <label>Venta mayorista</label>
-            <div class="a-radio">
-              <label><input type="radio" name="tipo" value="bulto"${f.tipo === "bulto" ? " checked" : ""}> Bulto cerrado</label>
-              <label><input type="radio" name="tipo" value="mix"${f.tipo === "mix" ? " checked" : ""}> Mix de volumen</label>
+            <div class="a-field">
+              <label>Venta mayorista</label>
+              <div class="a-radio">
+                <label><input type="radio" name="tipo" value="bulto"${f.tipo === "bulto" ? " checked" : ""}> Bulto cerrado</label>
+                <label><input type="radio" name="tipo" value="mix"${f.tipo === "mix" ? " checked" : ""}> Mix de volumen</label>
+              </div>
             </div>
           </div>
 
@@ -808,12 +828,26 @@
 
     const updateDiscountPreview = () => {
       readPrices();
-      const disc = Number($("#pDiscount", m).value) || 0;
+      const discMin = Math.max(0, Math.min(99, Number($("#pDiscountMin", m).value) || 0));
+      const discMay = Math.max(0, Math.min(99, Number($("#pDiscountMay", m).value) || 0));
       const prevEl = $("#pDiscountPreview", m);
-      const firstPrice = Object.values(f.precio)[0];
-      if (disc > 0 && firstPrice) {
-        const discounted = Math.round(firstPrice * (1 - disc / 100));
-        prevEl.innerHTML = `🔥 <b>Vista previa de oferta (-${disc}% OFF):</b> Un precio de ${fmtMoney(firstPrice)} se mostrará tachado y el cliente pagará <b>${fmtMoney(discounted)}</b>.`;
+      const firstMin = f.tamanosMin.map(s => f.precio[s]).find(v => v != null && v > 0);
+      const firstMay = f.tamanosMay.map(s => f.precio[s]).find(v => v != null && v > 0);
+      const lines = [];
+      if (discMin > 0 && firstMin) {
+        const discounted = Math.round(firstMin * (1 - discMin / 100));
+        lines.push(`🔥 <b>Minorista (-${discMin}% OFF):</b> ${fmtMoney(firstMin)} tachado → pagará <b>${fmtMoney(discounted)}</b>.`);
+      } else if (discMin > 0) {
+        lines.push(`🔥 <b>Minorista (-${discMin}% OFF):</b> Se aplicará solo en el sector minorista.`);
+      }
+      if (discMay > 0 && firstMay) {
+        const discounted = Math.round(firstMay * (1 - discMay / 100));
+        lines.push(`🔥 <b>Mayorista (-${discMay}% OFF):</b> ${fmtMoney(firstMay)} tachado → pagará <b>${fmtMoney(discounted)}</b>.`);
+      } else if (discMay > 0) {
+        lines.push(`🔥 <b>Mayorista (-${discMay}% OFF):</b> Se aplicará solo en el sector mayorista.`);
+      }
+      if (lines.length) {
+        prevEl.innerHTML = lines.join("<br>");
         prevEl.classList.remove("a-hidden");
       } else {
         prevEl.classList.add("a-hidden");
@@ -831,7 +865,11 @@
       f.tamanosMay = (r.value === "mix" ? (S.config.mayoristaMix || []) : (S.config.mayoristaBulto || [])).slice();
       paintPrices();
     });
-    $("#pDiscount", m).oninput = updateDiscountPreview;
+    $("#pDiscountMin", m).oninput = updateDiscountPreview;
+    $("#pDiscountMay", m).oninput = updateDiscountPreview;
+    $("#pPrices", m).addEventListener("input", (e) => {
+      if (e.target.matches(".a-input input")) updateDiscountPreview();
+    });
 
     // Al cambiar de categoría, se actualizan las presentaciones por defecto
     // (aceites y aceitunas no muestran 250 g).
@@ -916,7 +954,8 @@
         }
 
         const unidadesBulto = $("#pBulto", m).value ? Number($("#pBulto", m).value) : null;
-        const descuento = $("#pDiscount", m).value ? Number($("#pDiscount", m).value) : 0;
+        const descuentoMin = $("#pDiscountMin", m).value ? Math.max(0, Math.min(99, Number($("#pDiscountMin", m).value) || 0)) : 0;
+        const descuentoMay = $("#pDiscountMay", m).value ? Math.max(0, Math.min(99, Number($("#pDiscountMay", m).value) || 0)) : 0;
         const minMayorista = $("#pMinMay", m).value ? Number($("#pMinMay", m).value) : null;
 
         // Foto exclusiva del mayorista (se sube si es nueva)
@@ -932,7 +971,8 @@
           cat: $("#pCat", m).value,
           tipo: f.tipo,
           unidadesBulto,
-          descuento,
+          descuentoMin,
+          descuentoMay,
           minMayorista,
           activo: $("#pActive", m).checked,
           img: finalImages[0] || null,

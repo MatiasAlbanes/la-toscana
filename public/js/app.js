@@ -30,10 +30,18 @@
   const fmt = (n) => "$ " + Number(n).toLocaleString("es-AR", Number.isInteger(Number(n)) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  function getProductPrices(p, size) {
+  function discountFor(p, mode = state.mode) {
+    if (!p) return 0;
+    const hasSep = p.descuentoMin !== undefined || p.descuentoMay !== undefined;
+    const raw = hasSep ? (mode === "may" ? p.descuentoMay : p.descuentoMin) : p.descuento;
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? Math.min(99, Math.round(n * 100) / 100) : 0;
+  }
+
+  function getProductPrices(p, size, mode = state.mode) {
     if (!p.precio || p.precio[size] == null || p.precio[size] === "") return { orig: null, final: null, discount: 0 };
     const orig = Number(p.precio[size]);
-    const discount = p.descuento != null && Number(p.descuento) > 0 ? Math.min(99, Number(p.descuento)) : 0;
+    const discount = discountFor(p, mode);
     const final = discount > 0 ? Math.round(orig * (1 - discount / 100)) : orig;
     return { orig, final, discount };
   }
@@ -421,8 +429,9 @@
 
     const saleTag = $("#modalSaleTag");
     if (saleTag) {
-      if (p.descuento && Number(p.descuento) > 0) {
-        saleTag.textContent = `-${p.descuento}% OFF`;
+      const disc = discountFor(p, state.mode);
+      if (disc > 0) {
+        saleTag.textContent = `-${disc}% OFF`;
         saleTag.hidden = false;
       } else {
         saleTag.hidden = true;
