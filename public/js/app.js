@@ -91,8 +91,8 @@
   const sizesFor = (p) => state.mode === "min" ? minoristaFor(p) : mayoristaFor(p);
 
   // Mínimo de unidades para comprar en mayorista (aceites y aceitunas: 6).
-  const minMayQty = (p) => {
-    if (state.mode !== "may") return 1;
+  const minMayQty = (p, mode = state.mode) => {
+    if (mode !== "may") return 1;
     const n = Number(p && p.minMayorista);
     if (Number.isFinite(n) && n > 1) return Math.floor(n);
     return isOilOlive(p) ? 6 : 1;
@@ -643,6 +643,15 @@
     renderCart();
   }
 
+  // Mínimo aplicable a una línea del carrito (aunque venga de una sesión anterior).
+  function cartMin(it) {
+    if (it.mode !== "may") return 1;
+    const n = Number(it.min);
+    if (Number.isFinite(n) && n > 1) return Math.floor(n);
+    const prod = PRODUCTS.find(p => p.id === it.id);
+    return prod ? minMayQty(prod, "may") : 1;
+  }
+
   function renderCart() {
     const count = cart.reduce((s, i) => s + i.qty, 0);
     const countEl = $("#cartCount");
@@ -667,11 +676,13 @@
       return;
     }
 
-    list.innerHTML = cart.map((it, idx) => `
+    list.innerHTML = cart.map((it, idx) => {
+      const minQ = cartMin(it);
+      return `
       <li class="cart-item">
         <div class="cart-item__main">
           <b>${esc(it.name)}</b>
-          <small>${esc(it.size)} · ${it.mode === "min" ? "Minorista" : "Mayorista"}${it.mode === "may" && Number(it.min) > 1 ? ` · mínimo ${it.min} u.` : ""}</small>
+          <small>${esc(it.size)} · ${it.mode === "min" ? "Minorista" : "Mayorista"}${minQ > 1 ? ` · mínimo ${minQ} u.` : ""}</small>
           ${it.price != null ? `<span class="cart-item__price">${fmt(it.price * it.qty)} <small>(${fmt(it.price)} c/u)</small></span>` : ""}
         </div>
         <div class="cart-item__ctrl">
@@ -680,7 +691,8 @@
           <button type="button" data-ci-q="1" data-idx="${idx}" aria-label="Más">+</button>
           <button type="button" data-ci-del="${idx}" aria-label="Eliminar" title="Eliminar">&times;</button>
         </div>
-      </li>`).join("");
+      </li>`;
+    }).join("");
 
     const priced = cart.every(i => i.price != null);
     const est = $("#cartEst");
@@ -713,7 +725,7 @@
       const it = cart[idx];
       if (!it) return;
       const step = Number(qb.dataset.ciQ);
-      const min = it.mode === "may" && Number(it.min) > 1 ? Number(it.min) : 1;
+      const min = cartMin(it);
       it.qty = Math.max(min, it.qty + step);
       saveCart();
       renderCart();

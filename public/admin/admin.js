@@ -571,8 +571,7 @@
     const isNew = !p;
     const existingImgs = p ? (p.imagenes && p.imagenes.length ? [...p.imagenes] : (p.img ? [p.img] : [])) : [];
 
-    const fCat = p ? p.cat : (S.categories[0]?.id || "aceitunas");
-    const initialSizes = sizesOf(p || { cat: fCat });
+    const fCat = p ? p.cat : (S.categories[0]?.id || "aceitunas");    const initialSizes = sizesOf(p || { cat: fCat });
     const f = {
       nombre: p ? p.nombre : "",
       desc: p ? p.desc : "",
@@ -588,8 +587,6 @@
       imgMay: p && p.imgMay ? p.imgMay : "",
       precio: Object.assign({}, p ? p.precio : {})
     };
-
-    const draft = () => ({ cat: f.cat, tamanosMin: f.tamanosMin, tamanosMay: f.tamanosMay, may: f.tipo === "mix" ? S.config.mayoristaMix : null });
 
     const m = openModal(`
       <div class="a-modal__card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
