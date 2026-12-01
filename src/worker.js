@@ -808,6 +808,15 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     try {
+      // /panel es un alias de /admin/ (el panel se sirve desde public/admin/)
+      if (url.pathname === "/panel" || url.pathname.startsWith("/panel/")) {
+        const rest = url.pathname.slice("/panel".length);
+        const target = new URL(url.toString());
+        target.pathname = `/admin${rest || "/"}`;
+        const init = { method: req.method, headers: req.headers, redirect: req.redirect };
+        if (req.method !== "GET" && req.method !== "HEAD") init.body = req.body;
+        return env.ASSETS.fetch(new Request(target.toString(), init));
+      }
       if (url.pathname.startsWith("/api/")) { await init(env); return await handleApi(req, env, url); }
       if (url.pathname.startsWith("/uploads/")) {
         if (req.method !== "GET" && req.method !== "HEAD") return new Response("Método no permitido", { status: 405 });
